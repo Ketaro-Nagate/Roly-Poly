@@ -11,6 +11,7 @@
 //==================================================
 #include "object.h"
 #include "main.h"
+#include <vector>
 
 //==================================================
 //	マクロ定義
@@ -48,7 +49,7 @@ private:
 	LPD3DXMESH m_pMesh;					// メッシュ（頂点情報）へのポインタ
 	LPD3DXBUFFER m_pBuffMat;			// マテリアルへのポインタ
 	DWORD m_dwNumMat;					// マテリアルの数
-	LPDIRECT3DTEXTURE9 m_aTexture[MAX_XTEXTURE];	// テクスチャへのポインタ
+	std::vector<int>m_vnTexIdx;			// テクスチャの番号
 
 	D3DXVECTOR3 m_pos;					// 位置
 	D3DXVECTOR3 m_rot;					// 向き

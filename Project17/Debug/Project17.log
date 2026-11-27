@@ -1,4 +1,4 @@
-﻿  ranking.cpp
-  title.cpp
-  コードを生成中...
+﻿  objectX.cpp
+C:\2WDW\018\02_開発環境\Roly-Poly\Project17\objectX.cpp(106,32): warning C4018: '<': signed と unsigned の数値を比較しようとしました。
+C:\2WDW\018\02_開発環境\Roly-Poly\Project17\objectX.cpp(151,32): warning C4018: '<': signed と unsigned の数値を比較しようとしました。
   Project17.vcxproj -> C:\2WDW\018\02_開発環境\Roly-Poly\Project17\Project17.exe

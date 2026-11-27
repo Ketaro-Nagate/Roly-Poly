@@ -61,6 +61,8 @@ public:
 
 	D3DXVECTOR3 GetPos(void) { return m_pos; }
 	D3DXVECTOR3* GetPPos(void) { return &m_pos; }
+	D3DXVECTOR3* GetRot(void) { return &m_rot; }
+	D3DXVECTOR3* GetRotDest(void) { return &m_rotDest; }
 	D3DXVECTOR3 GetPosDest(void) { return m_posDest; }
 	float GetRadius(void) { return m_fRadius; }
 	void SetPos(D3DXVECTOR3 set) { m_pos = set; }

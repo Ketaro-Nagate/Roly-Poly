@@ -24,6 +24,9 @@
 //**********************************************************************************
 // マクロ定義
 //**********************************************************************************
+#define CONTROL_1					// WADは向きと移動を同時に担当する
+//#undef  CONTROL_1
+
 #define QUATERNION					// クォータニオンで動かす
 #define MAX_TEXTURE		(8)			// テクスチャ最大数
 #define SPEED			(0.5f)		// 移動速度
@@ -31,7 +34,7 @@
 #define ROTATION_SPEED	(0.5f)		// 回転速度
 #define RADIUS			(25.0f)		// 半径
 #define NUM_LIGHT		(3)			// ライトの数
-#define MAX_FIELD_RANGE	(750.0f)	// 移動範囲
+#define MAX_FIELD_RANGE	(10000.0f)	// 移動範囲
 #define JUMP_HEIGHT		(50.0f)		// ジャンプ高さ
 #define MOVEY_INERTIA	(0.5f)		// Y軸慣性
 #define GRAVITY D3DXVECTOR3(0.0f, 7.0f, 0.0f)		// 重力
@@ -148,7 +151,9 @@ HRESULT CPlayer::Init(void)
 
 	//========= 初期位置設定 =========//
 	m_pos.y += 30.0f;
-	m_pos.z -= 500.0f;
+	m_pos.z -= 2800.0f;
+	m_rot.y = D3DX_PI;;
+	m_rotDest = m_rot;
 
 	// オービット生成
 	if (m_pOrbit == nullptr)
@@ -201,6 +206,7 @@ HRESULT CPlayer::Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot)
 	// 引数を受け取る
 	m_pos = pos;
 	m_rot = rot;
+	m_rotDest = rot;
 
 	D3DXMatrixIdentity(&m_mtxRot);
 
@@ -295,14 +301,14 @@ void CPlayer::Update(void)
 	// 角度補正
 	if (fRotDiff >= D3DX_PI / 1.05f || fRotDiff <= -D3DX_PI / 1.05f)
 	{
-		// 角度差が90度以上なら即座に変更
+		// 角度差が180度以上なら即座に変更
 		m_rot.y = m_rotDest.y;
 		m_fValueRot *= -1.0f;
 	}
 	else
 	{
 		// それ以外は徐々に近づける
-		m_rot.y = RotFollow(m_rotDest.y, m_rot.y, 0.05f);
+		m_rot.y = RotFollow(m_rotDest.y, m_rot.y, 0.03f);
 	}
 
 	//--- 移動 ---//
@@ -355,6 +361,7 @@ void CPlayer::Update(void)
 	if (m_pos.y <= -10.0f)
 	{
 		m_pos.y = -10.0f;
+		m_move.y += 50.0f;
 	}
 }
 
@@ -435,7 +442,7 @@ void CPlayer::Draw(void)
 }
 
 //==================================================================================
-// 操作
+// 操作 (Sキー削除済)
 //==================================================================================
 bool CPlayer::Control(CInputKeyboard *pkey, CInputMouse *pMouse, CCamera *pCamera)
 {
@@ -443,6 +450,8 @@ bool CPlayer::Control(CInputKeyboard *pkey, CInputMouse *pMouse, CCamera *pCamer
 	float fCamRotY = pManager->GetCamera()->GetRot().y;
 	bool bMove = false;		// 移動入力しているか
 
+//=== WADで向きの変更と移動を同時に行う ===//
+#ifndef CONTROL_1
 	//--- プレイヤー移動 ---//
 	if (pkey->GetPress(DIK_W))
 	{
@@ -460,22 +469,6 @@ bool CPlayer::Control(CInputKeyboard *pkey, CInputMouse *pMouse, CCamera *pCamer
 		}
 		bMove = true;			// 移動判定TRUE
 	}
-	else if (pkey->GetPress(DIK_S))
-	{
-		if (pkey->GetPress(DIK_A))
-		{// SA
-			m_rotDest.y = RotCorrection(D3DX_PI * 0.25f + fCamRotY);
-		}
-		else if (pkey->GetPress(DIK_D))
-		{// SD
-			m_rotDest.y = RotCorrection(D3DX_PI * -0.25f + fCamRotY);
-		}
-		else
-		{// S
-			m_rotDest.y = RotCorrection(0.0f + fCamRotY);
-		}
-		bMove = true;			// 移動判定TRUE
-	}
 	else if (pkey->GetPress(DIK_A))
 	{// A
 		m_rotDest.y = RotCorrection(D3DX_PI * 0.5f + fCamRotY);
@@ -487,13 +480,33 @@ bool CPlayer::Control(CInputKeyboard *pkey, CInputMouse *pMouse, CCamera *pCamer
 		m_rotDest.y = RotCorrection(D3DX_PI * -0.5f + fCamRotY);
 		bMove = true;			// 移動判定TRUE
 	}
-
-	// ジャンプ
-	/*if (pkey->GetTrigger(DIK_SPACE) && m_nCntJump < MAX_JUMP)
+#else
+	//--- プレイヤー移動 ---//
+	if (pkey->GetPress(DIK_W))
 	{
-		m_move.y += JUMP_HEIGHT;
-		m_nCntJump++;
-	}*/
+		bMove = true;			// 移動判定TRUE
+	}
+	
+	if (pkey->GetPress(DIK_A))
+	{// A
+		m_rotDest.y -= 0.05f;
+
+	}
+
+	if (pkey->GetPress(DIK_D))
+	{// D
+		m_rotDest.y += 0.05f;
+	}
+#endif // !CONTROL_1
+
+	//========= ブレーキ =========//
+	if (pkey->GetPress(DIK_SPACE))
+	{
+		m_fValueRot += (0.0f - m_fValueRot) * m_fSensitivity;
+	}
+
+	// 目標角度正規化
+	RotCorrection(&m_rotDest);
 
 	return bMove;
 }

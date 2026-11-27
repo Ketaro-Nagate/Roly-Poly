@@ -15,14 +15,15 @@
 //==================================================================================
 float RotCorrection(float rot)
 {
-	if (rot > D3DX_PI)
+	if (rot >= D3DX_PI)
 	{
 		rot -= D3DX_PI * 2.0f;
 	}
-	else if (rot < -D3DX_PI)
+	else if (rot <= -D3DX_PI)
 	{
 		rot += D3DX_PI * 2.0f;
 	}
+
 	return rot;
 }
 

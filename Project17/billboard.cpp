@@ -56,7 +56,7 @@ CBillboard::~CBillboard()
 //==================================================================================
 CBillboard* CBillboard::Create(D3DXVECTOR3 pos, float fWidth, float fHeight, int nTexIdx, int nPrioryty)
 {
-	CBillboard* pBillboard = new CBillboard(nPrioryty);
+	CBillboard* pBillboard = new CBillboard(6);
 
 	pBillboard->Init(pos, fWidth, fHeight, nTexIdx);
 

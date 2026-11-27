@@ -10,6 +10,7 @@
 #include "main.h"
 #include "manager.h"
 #include "renderer.h"
+#include "texture.h"
 
 //==================================================
 //	マクロ定義
@@ -29,7 +30,6 @@ CObjectX::CObjectX()
 	m_pBuffMat = NULL;
 	m_dwNumMat = NULL;
 	m_pMesh = NULL;
-	memset(m_aTexture, 0, sizeof(m_aTexture));
 	m_bScaling = false;
 }
 
@@ -107,7 +107,12 @@ HRESULT CObjectX::Init(void)
 	{//テクスチャファイルを読み込む
 		if (pMat[nCntMdl].pTextureFilename != NULL)
 		{//テクスチャファイルが存在する
-			D3DXCreateTextureFromFile(pDevice, pMat[nCntMdl].pTextureFilename, &m_aTexture[nCntMdl]);
+			//D3DXCreateTextureFromFile(pDevice, pMat[nCntMdl].pTextureFilename, &m_aTexture[nCntMdl]); 
+			m_vnTexIdx.push_back(pManager->GetTexture()->Register(pMat[nCntMdl].pTextureFilename));
+		}
+		else
+		{
+			m_vnTexIdx.push_back(-1);
 		}
 
 	}
@@ -147,9 +152,12 @@ HRESULT CObjectX::Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot, const char* pFileName)
 	{//テクスチャファイルを読み込む
 		if (pMat[nCntMdl].pTextureFilename != NULL)
 		{//テクスチャファイルが存在する
-			D3DXCreateTextureFromFile(pDevice, pMat[nCntMdl].pTextureFilename, &m_aTexture[nCntMdl]);
+			m_vnTexIdx.push_back(pManager->GetTexture()->Register(pMat[nCntMdl].pTextureFilename));
 		}
-
+		else
+		{
+			m_vnTexIdx.push_back(-1);
+		}
 	}
 
 	return S_OK;
@@ -195,6 +203,7 @@ void CObjectX::Draw(void)
 		CManager* pManager = CManager::GetManager();
 		CRenderer* pRenderer = pManager->GetRenderer();
 		LPDIRECT3DDEVICE9 pDevice = pRenderer->GetDevice();
+		CTexture* pTexture = pManager->GetTexture();
 
 		D3DXMATRIX mtxRot, mtxTrans;	// 計算用マトリックス
 		D3DMATERIAL9 matDef;			// 現在のマテリアル保存用
@@ -229,7 +238,16 @@ void CObjectX::Draw(void)
 			pDevice->SetMaterial(&pMat[nCntMat].MatD3D);
 
 			// テクスチャの設定
-			pDevice->SetTexture(0, NULL);
+			if (m_vnTexIdx[nCntMat] != -1)
+			{
+				this;
+				pDevice->SetTexture(0, pTexture->GetAddress(m_vnTexIdx[nCntMat]));
+			}
+			else
+			{
+				pDevice->SetTexture(0, NULL);
+
+			}
 
 			// モデル(パーツ)の描画
 			m_pMesh->DrawSubset(nCntMat);
@@ -237,15 +255,6 @@ void CObjectX::Draw(void)
 
 		// 保存していたマテリアルを戻す
 		pDevice->SetMaterial(&matDef);
-
-		for (int nCntTex = 0; nCntTex < MAX_XTEXTURE; nCntTex++)
-		{
-			if (m_aTexture[nCntTex] != NULL)
-			{
-				// テクスチャの設定
-				pDevice->SetTexture(0, m_aTexture[nCntTex]);
-			}
-		}
 	}
 	else
 	{
@@ -263,6 +272,7 @@ void CObjectX::DrawScaling(D3DXVECTOR3 size)
 	CManager* pManager = CManager::GetManager();
 	CRenderer* pRenderer = pManager->GetRenderer();
 	LPDIRECT3DDEVICE9 pDevice = pRenderer->GetDevice();
+	CTexture* pTexture = pManager->GetTexture();
 
 	D3DXMATRIX mtxRot, mtxTrans;	// 計算用マトリックス
 	D3DMATERIAL9 matDef;			// 現在のマテリアル保存用
@@ -302,21 +312,19 @@ void CObjectX::DrawScaling(D3DXVECTOR3 size)
 		pDevice->SetMaterial(&pMat[nCntMat].MatD3D);
 
 		// テクスチャの設定
-		pDevice->SetTexture(0, NULL);
+		if (m_vnTexIdx[nCntMat] != -1)
+		{
+			pDevice->SetTexture(0, pTexture->GetAddress(m_vnTexIdx[nCntMat]));
+		}
+		else
+		{
+			pDevice->SetTexture(0, NULL);
 
+		}
 		// モデル(パーツ)の描画
 		m_pMesh->DrawSubset(nCntMat);
 	}
 
 	// 保存していたマテリアルを戻す
 	pDevice->SetMaterial(&matDef);
-
-	for (int nCntTex = 0; nCntTex < MAX_XTEXTURE; nCntTex++)
-	{
-		if (m_aTexture[nCntTex] != NULL)
-		{
-			// テクスチャの設定
-			pDevice->SetTexture(0, m_aTexture[nCntTex]);
-		}
-	}
 }

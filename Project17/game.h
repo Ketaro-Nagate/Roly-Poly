@@ -70,7 +70,7 @@ private:
 	CItemManager* m_pItemManager;		// アイテムマネージャー
 	CObject2D* m_pScoreTex;				// スコアテクスチャ
 	CScore* m_timer;					// 残り時間
-	int m_nCntGame;						// 
+	int m_nCntGame;						// ゲームの時間経過
 	CEnemyManager* m_pEnemyManager;		// 敵のマネージャ
 
 

@@ -246,11 +246,11 @@ void CEnemyBird::Search_Rotation(void)
 	D3DXVECTOR3* pRot = GetRotation();
 
 	// 中心から現在地までの距離を取得
-	float xdist = 50.0f;
-	float zdist = 50.0f;
+	float xdist = 200.0f;
+	float zdist = 200.0f;
 
 	// 回転角度を更新
-	pRot->y += 0.03f;
+	pRot->y += 0.02f;
 	pRot->y = RotCorrection(pRot->y);
 
 	// 中心を軸に位置を回転

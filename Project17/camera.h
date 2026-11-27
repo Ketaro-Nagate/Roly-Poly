@@ -12,9 +12,10 @@
 //	前方宣言
 //==================================================
 class CInputKeyboard;
+class CPlayer;
 
 //==================================================
-// クラス定義
+//	クラス定義
 //==================================================
 class CCamera
 {
@@ -41,6 +42,8 @@ public:
 	D3DXVECTOR3 GetVecU(void) { return m_vecU; }
 	float GetTargetRot(void) { return m_fPTRot; }
 	void SwitchControl(bool bControl) { m_bControl = bControl; }
+	void PlayerAlive(CPlayer* pPlayer);
+	void PlayerDead(CPlayer* pPlayer);
 	void ResetCamera(void);
 
 private:
@@ -50,7 +53,7 @@ private:
 	D3DXMATRIX m_mtxProjection;	// プロジェクションマトリックス
 	D3DXMATRIX m_mtxView;		// ビューマトリックス
 	D3DXVECTOR3 m_rot;			// 角度
-	float m_VRDistance;			// 対象物との距離
+	float m_PRDistance;			// 対象物との距離
 	float m_fPTRot;				// ターゲット視点時に使用するPlayer->Targetの角度
 
 	D3DXVECTOR3 m_posVDest;		// 目的の視点
@@ -62,4 +65,3 @@ private:
 };
 
 #endif // !_CAMERA_H_
-

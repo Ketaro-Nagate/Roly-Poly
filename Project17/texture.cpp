@@ -123,9 +123,12 @@ int CTexture::Load(const char *pFileName)
 	int nIdx = m_nNumAll;		// 読み込んだテクスチャのインデックス
 
 	// テクスチャを読み込み
-	D3DXCreateTextureFromFile(pDevice,
+	if (FAILED(D3DXCreateTextureFromFile(pDevice,
 		pFileName,
-		&m_apTexture[m_nNumAll]);
+		&m_apTexture[m_nNumAll])))
+	{
+		return -1;
+	}
 
 	// ファイル名の長さを取得
 	int nLenString = (int)strlen(pFileName) + 1;		// ファイル名の長さ

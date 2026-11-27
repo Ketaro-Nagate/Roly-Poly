@@ -132,11 +132,6 @@ HRESULT CGame::Init(CScene::MODE mode)
 		m_pEnemyManager = CEnemyManager::Create(120, 4);
 	}
 
-	CWall::Create(D3DXVECTOR3(0.0f, -250.0f, -750.0f), D3DXVECTOR3(0.0f, 0.0f, 0.0f), D3DXVECTOR3(1500.0f, 500.0f, 0.0f), pTexture->GetAddress(CTexture::TEX_UNDER));		// Žè‘O
-	CWall::Create(D3DXVECTOR3(-750.0f, -250.0f, 0.0f), D3DXVECTOR3(0.0f, HALF_PI, 0.0f), D3DXVECTOR3(1500.0f, 500.0f, 0.0f), pTexture->GetAddress(CTexture::TEX_UNDER));	// ¶
-	CWall::Create(D3DXVECTOR3(750.0f, -250.0f, 0.0f), D3DXVECTOR3(0.0f, -HALF_PI, 0.0f), D3DXVECTOR3(1500.0f, 500.0f, 0.0f), pTexture->GetAddress(CTexture::TEX_UNDER));	// ‰E
-	CWall::Create(D3DXVECTOR3(0.0f, -250.0f, 750.0f), D3DXVECTOR3(0.0f, D3DX_PI, 0.0f), D3DXVECTOR3(1500.0f, 500.0f, 0.0f), pTexture->GetAddress(CTexture::TEX_UNDER));		// ‰œ
-
 
 	return S_OK;
 }

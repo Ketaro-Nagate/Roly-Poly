@@ -30,7 +30,9 @@
 #define CAM_MOVE_SPEED (4.0f)				// カメラの移動速度
 #define CAM_FOLLOW_SPEED (0.4f)				// カメラ追従の減速係数	
 #define POSR_Y			(50.0f)				// プレイヤーより少し上に
-#define DISTANCE		(800.0f)			// 視点・注視点の距離
+#define PR_DISTANCE		(500.0f)			// 視点・注視点の距離
+#define PR_DISTANCE		(500.0f)			// プレイヤーと注視点の距離
+
 #define START_ROTX		(0.5f)				// 開始時のカメラの角度.x
 #define MAX_UP_ROTX		(1.0f)				// 角度.xの最大値
 #define MIN_DOWN_ROTX	(1.0f)				// 角度.xの最小値
@@ -66,7 +68,7 @@ void CCamera::Init(void)
 	m_rot.y = 0.0f;
 	m_rot.z = 0.0f;
 
-	m_VRDistance = DISTANCE;
+	m_PRDistance = PR_DISTANCE;
 
 	m_posV.x = 0.0f;
 	m_posV.y = 150.0f;
@@ -107,34 +109,35 @@ void CCamera::Update(void)
 
 	if (pPlayer != nullptr)
 	{
+#ifdef _DEBUG
 		if (pKey->GetTrigger(DIK_F3))					// カメラ操作切り替え
 		{
 			m_bControl ^= true;
 			pPlayer->SwitchControl(!m_bControl);		// プレイヤーの操作権を切る
 		}
+#endif // DEBUG
 
 		//----- 視点基準変更 -----//
 		if (m_bControl == false)
 		{// プレイヤー追従
-			m_posR = pPlayer->GetPos();						// 注視点をプレイヤーに固定
+			D3DXVECTOR3 pPPos = pPlayer->GetPos();		// プレイヤーの位置
 
-			if (pPlayer->GetState() != CPlayer::STATE_DEATH)
-			{// 死んでいなければ注視点に追従
-				// 視点の設定
-				m_posVDest.x = m_posR.x - sinf(m_rot.y) * m_VRDistance;
-				m_posVDest.z = m_posR.z - cosf(m_rot.y) * m_VRDistance;
-				m_posVDest.y = m_posR.y + sinf(m_rot.x) * m_VRDistance;
-
-				// 視点慣性
-				m_posV.x += (m_posVDest.x - m_posV.x) * 0.9f;
-				m_posV.y += (m_posVDest.y - m_posV.y) * 0.9f;
-				m_posV.z += (m_posVDest.z - m_posV.z) * 0.9f;
+			//====== プレイヤー状態 =====//
+			if (pPlayer->GetState() != CPlayer::STATE_DEATH)		// 生存中処理
+			{
+				PlayerAlive(pPlayer);
+			}
+			else if(pPlayer->GetState() == CPlayer::STATE_DEATH)	// 死亡時処理
+			{
+				PlayerDead(pPlayer);
 			}
 		}
 	}
 
 	// 視点移動
 	Control(pKey);
+
+	pDebugProc->PrintDebug("カメラ距離 : %f\n", m_PRDistance);
 
 	//--- カメラの角度を正規化 ---//
 	RotCorrection(&m_rot);
@@ -143,6 +146,7 @@ void CCamera::Update(void)
 	SetCamera();
 
 	pDebugProc->PrintDebug("CamRot / X:%f\n", m_rot.x);
+	pDebugProc->PrintDebug("CamRot / Y:%f\n", m_rot.y);
 }
 
 //==================================================================================
@@ -199,7 +203,56 @@ void CCamera::ResetCamera(void)
 	m_rot = D3DXVECTOR3(START_ROTX, 0.0f, 0.0f);
 	m_rotDest = NULL_D3DXVECTOR3;
 	m_bControl = false;
-	m_VRDistance = DISTANCE;
+	m_PRDistance = PR_DISTANCE;
+}
+
+//==================================================================================
+// プレイヤーが生きている時の処理
+//==================================================================================
+void CCamera::PlayerAlive(CPlayer* pPlayer)
+{
+	float fPRotDestY = pPlayer->GetRotDest()->y;		// プレイヤーのY目標角度
+	float fPRotY = pPlayer->GetRot()->y;
+	D3DXVECTOR3 pPPos = pPlayer->GetPos();				// プレイヤーの位置
+
+	//--- カメラの角度をプレイヤーの角度の逆側にする ---//
+	float fRotDiffDest = RotCorrection(fPRotDestY - m_rot.y);		// プレイヤー目標値とカメラの角度差
+	float fRotDiff = RotCorrection(fPRotY - m_rot.y);
+
+	// プレイヤーの後ろに回る
+	if (fabsf(fRotDiffDest) > D3DX_PI * 0.1f)
+	{
+		m_rot.y = RotCorrection(fPRotY + D3DX_PI);
+	}
+
+	//m_rot.y += (m_rotDest.y - m_rot.y) * 0.9f;
+
+	//--- 注視点をプレイヤーの少し前に設定する ---//
+	m_posRDest.x = pPPos.x + sinf(m_rot.y) * PR_DISTANCE;
+	m_posRDest.z = pPPos.z + cosf(m_rot.y) * PR_DISTANCE;
+
+	// 注視点の慣性処理
+	m_posR.x += (m_posRDest.x - m_posR.x) * 0.9f;
+	m_posR.y += (m_posRDest.y - m_posR.y) * 0.9f;
+	m_posR.z += (m_posRDest.z - m_posR.z) * 0.9f;
+
+	//--- 視点をプレイヤーの後ろ・上に設定する ---//
+	m_posVDest.x = pPPos.x - sinf(m_rot.y) * m_PRDistance;
+	m_posVDest.z = pPPos.z - cosf(m_rot.y) * m_PRDistance;
+	m_posVDest.y = pPPos.y + sinf(m_rot.x) * m_PRDistance;
+
+	// 視点慣性
+	m_posV.x += (m_posVDest.x - m_posV.x) * 0.9f;
+	m_posV.y += (m_posVDest.y - m_posV.y) * 0.9f;
+	m_posV.z += (m_posVDest.z - m_posV.z) * 0.9f;
+}
+
+//==================================================================================
+// プレイヤーが死んでいる時の処理
+//==================================================================================
+void CCamera::PlayerDead(CPlayer* pPlayer)
+{
+	m_posR = pPlayer->GetPos();
 }
 
 //==================================================================================
@@ -268,18 +321,18 @@ void CCamera::Control(CInputKeyboard* pKey)
 		}
 
 		//--- 視点に注視点を追わせる ---//
-		m_posV.x = m_posR.x - cosf(m_rot.x) * sinf(m_rot.y) * m_VRDistance;
-		m_posV.z = m_posR.z - cosf(m_rot.x) * cosf(m_rot.y) * m_VRDistance;
-		m_posV.y = m_posR.y + sinf(m_rot.x) * m_VRDistance;
+		m_posV.x = m_posR.x - cosf(m_rot.x) * sinf(m_rot.y) * m_PRDistance;
+		m_posV.z = m_posR.z - cosf(m_rot.x) * cosf(m_rot.y) * m_PRDistance;
+		m_posV.y = m_posR.y + sinf(m_rot.x) * m_PRDistance;
 
 		// 視点⇔注視点距離調整
 		if (pKey->GetPress(DIK_RSHIFT))
 		{
-			m_VRDistance += 2.0f;
+			m_PRDistance += 2.0f;
 		}
 		if (pKey->GetPress(DIK_LSHIFT))
 		{
-			m_VRDistance -= 2.0f;
+			m_PRDistance -= 2.0f;
 		}
 
 		//--- 注視点の上下 ---//
