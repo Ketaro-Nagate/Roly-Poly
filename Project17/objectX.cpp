@@ -321,6 +321,7 @@ void CObjectX::DrawScaling(D3DXVECTOR3 size)
 			pDevice->SetTexture(0, NULL);
 
 		}
+
 		// モデル(パーツ)の描画
 		m_pMesh->DrawSubset(nCntMat);
 	}

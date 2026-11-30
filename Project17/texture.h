@@ -40,6 +40,7 @@ public:
 		TEX_RANK_4,			// 順位表示_4
 		TEX_RANK_5,			// 順位表示_5
 		TEX_RANK_BG,		// ランキング背景
+		TEX_NUMBER,			// 数字テクスチャ
 		TEX_MAX
 	}TEXNUM;
 

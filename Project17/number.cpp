@@ -11,6 +11,7 @@
 #include "renderer.h"
 #include "manager.h"
 #include "DebugProc.h"
+#include "texture.h"
 
 //**********************************************************************************
 // マクロ定義
@@ -54,8 +55,8 @@ HRESULT CNumber::Load(void)
 
 	LPDIRECT3DDEVICE9 pDevice = Renderer->GetDevice();
 
-	//テクスチャの読み込み
-	D3DXCreateTextureFromFile(pDevice, "data\\TEXTURE\\number001.png", &m_pTexture);
+	//テクスチャの割り当て
+	m_pTexture = pManager->GetTexture()->GetAddress(CTexture::TEX_NUMBER);
 
 	return S_OK;
 }
@@ -65,12 +66,7 @@ HRESULT CNumber::Load(void)
 //==================================================================================
 void CNumber::Unload(void)
 {
-	// テクスチャの破棄
-	if (m_pTexture != NULL)
-	{
-		m_pTexture->Release();
-		m_pTexture = NULL;
-	}
+
 }
 
 //==================================================================================

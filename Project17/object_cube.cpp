@@ -109,10 +109,114 @@ void CCubeObject::Draw(void)
 }
 
 //==================================================================================
-// 当たり判定(球)
+// 当たり判定(箱)
 //==================================================================================
 bool CCubeObject::CubeCollision(D3DXVECTOR3* pos, D3DXVECTOR3 posold, float fRange, float fRadius)
 {
+	// 箱の各辺
+	float left = m_pos.x - m_size.x;
+	float right = m_pos.x + m_size.x;
+	float front = m_pos.z - m_size.y;
+	float back = m_pos.z + m_size.y;
+	
+	// プレイヤーに最も近い箱の座標を求める
+	float closestX = pos->x;
+	float closestZ = pos->z;
+	
+	if (closestX < left)  closestX = left;
+	if (closestX > right) closestX = right;
+	
+	if (closestZ < front) closestZ = front;
+	if (closestZ > back)  closestZ = back;
+	
+	// プレイヤーから最近接点へのベクトル
+	float dx = pos->x - closestX;
+	float dz = pos->z - closestZ;
+	
+	// 距離の2乗
+	float distSq = dx * dx + dz * dz;
+	
+	// 接触していない
+	if (distSq > fRange * fRange)
+	{
+	    return false;
+	}
+	
+	//================================
+	// 箱の外側にいる場合
+	//================================
+	if (distSq > 0.0001f)
+	{
+		float dist = sqrtf(distSq);
+	
+		// 押し戻す方向（正規化）
+		float normalX = dx / dist;
+		float normalZ = dz / dist;
+	
+		// めり込んでいる距離
+		float penetration = fRange - dist;
+	
+		// 押し戻す
+		pos->x += normalX * penetration;
+		pos->z += normalZ * penetration;
+	}
+	//================================
+	// 箱の内側にいる場合
+	//================================
+	else
+	{
+	    // 各辺までの距離
+	    float dLeft = pos->x - left;
+	    float dRight = right - pos->x;
+	    float dFront = pos->z - front;
+	    float dBack = back - pos->z;
+	
+	    // 最も近い面から押し出す
+	    float minDist = dLeft;
+	
+	    int nDir = 0;
+	
+	    if (dRight < minDist)
+	    {
+	        minDist = dRight;
+	        nDir = 1;
+	    }
+	
+	    if (dFront < minDist)
+	    {
+	        minDist = dFront;
+	        nDir = 2;
+	    }
+	
+	    if (dBack < minDist)
+	    {
+	        minDist = dBack;
+	        nDir = 3;
+	    }
+	
+	    switch (nDir)
+	    {
+	    case 0:
+	        pos->x = left - fRange;
+	        break;
+	
+	    case 1:
+	        pos->x = right + fRange;
+	        break;
+	
+	    case 2:
+	        pos->z = front - fRange;
+	        break;
+	
+	    case 3:
+	        pos->z = back + fRange;
+	        break;
+	    }
+	}
+
+	return true;
+#if 0
+
 	bool bInside = false;		// 内側にいるか
 
 	// 箱の内外判定
@@ -125,25 +229,34 @@ bool CCubeObject::CubeCollision(D3DXVECTOR3* pos, D3DXVECTOR3 posold, float fRan
 	// 押し返す向きの判定
 	if (bInside == true)
 	{
-		// 右
-		if (posold.x - fRange >= m_pos.x + m_size.x)
+		if (posold.x - fRange >= m_pos.x + m_size.x)		// 右
+		{
+			//pos->x = posold.x;
 			pos->x = m_pos.x + m_size.x + fRange;
+		}
 
-		// 左
-		if (posold.x + fRange <= m_pos.x - m_size.x)
+		if (posold.x + fRange <= m_pos.x - m_size.x)	// 左
+		{
+			//pos->x = posold.x;
 			pos->x = m_pos.x - m_size.x - fRange;
+		}
 
-		// 奥
-		if (posold.z - fRange >= m_pos.z + m_size.y)
+		if (posold.z - fRange >= m_pos.z + m_size.y)	// 奥
+		{
+			//pos->z = posold.z;
 			pos->z = m_pos.z + m_size.y + fRange;
-
-		// 手前
-		if (posold.z + fRange <= m_pos.z - m_size.y)
+		}
+		
+		if (posold.z + fRange <= m_pos.z - m_size.y)	// 手前
+		{
+			//pos->z = posold.z;
 			pos->z = m_pos.z - m_size.y - fRange;
+		}
 
 		return true;
 	}
 
 	// 接触しなかった
 	return false;
+#endif
 }

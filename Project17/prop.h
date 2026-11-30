@@ -7,8 +7,7 @@
 #include "main.h"
 #include "object.h"
 #include "objectX.h"
-
-#include "player.h"
+#include <vector>y
 
 //**********************************************************************************
 // マクロ定義
@@ -20,6 +19,10 @@
 // 前方宣言
 //**********************************************************************************
 class CObjectX;
+class CWall;
+class CField;
+class CCubeObject;
+class CBallObject;
 
 //**********************************************************************************
 // クラス定義
@@ -34,8 +37,6 @@ public:
 	void Unload(void);
 	void LoadProp(FILE* pFile);
 
-	void SendPlayer(CPlayer* pPlayer);
-
 	int GetCreateModel(void) { return m_nCntModel; }
 	void AddDeath(void) { m_nCountDeath++; }
 	int GetDeath(void) { return m_nCountDeath; }
@@ -47,6 +48,11 @@ private:
 	int m_nCntModel;								// 生成されたモデルのカウント
 	int m_nCountDeath;								// 死んだアイテムを数える
 
-	D3DXVECTOR3 m_Playerpos;			// プレイヤーの位置
-	D3DXVECTOR3 m_Playerrot;			// プレイヤーの角度
+	std::vector<CWall*> m_vpWall;					// 生成した壁へのポインタ
+	std::vector<CField*>m_vpField;					// 床へのポインタ
+	std::vector<CCubeObject*>m_vpCube;				// 箱オブジェクトへのポインタ
+	std::vector<CBallObject*>m_vpBall;				// 球オブジェクトへのポインタ
+
+	D3DXVECTOR3 m_Playerpos;						// プレイヤーの位置
+	D3DXVECTOR3 m_Playerrot;						// プレイヤーの角度
 };

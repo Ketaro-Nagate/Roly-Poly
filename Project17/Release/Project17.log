@@ -1,51 +1,9 @@
-﻿  DebugProc.cpp
-  billboard.cpp
-  camera.cpp
-  effect.cpp
-  effect_model.cpp
-  enemy.cpp
-  enemy_bird.cpp
-  enemy_manager.cpp
-  field.cpp
-  game.cpp
-  input.cpp
-  item.cpp
-  item_manager.cpp
-  light.cpp
-  main.cpp
-  manager.cpp
-  number.cpp
-  object.cpp
-  object2D.cpp
-  object3D.cpp
-C:\2WDW\018\02_開発環境\Roly-Poly\Project17\object3D.cpp(514,21): warning C4101: 'pTextureMT': ローカル変数は 1 度も使われていません。
-  コンパイル中...
-  objectX.cpp
+﻿  objectX.cpp
 C:\2WDW\018\02_開発環境\Roly-Poly\Project17\objectX.cpp(106,32): warning C4018: '<': signed と unsigned の数値を比較しようとしました。
 C:\2WDW\018\02_開発環境\Roly-Poly\Project17\objectX.cpp(151,32): warning C4018: '<': signed と unsigned の数値を比較しようとしました。
-  player.cpp
-C:\2WDW\018\02_開発環境\Roly-Poly\Project17\player.cpp(31,1): warning C4005: 'MAX_TEXTURE': マクロが再定義されました。
-C:\2WDW\018\02_開発環境\Roly-Poly\Project17\texture.h(19): message : 'MAX_TEXTURE' の以前の定義を確認してください
-C:\2WDW\018\02_開発環境\Roly-Poly\Project17\player.cpp(141,32): warning C4018: '<': signed と unsigned の数値を比較しようとしました。
-C:\2WDW\018\02_開発環境\Roly-Poly\Project17\player.cpp(197,32): warning C4018: '<': signed と unsigned の数値を比較しようとしました。
-C:\2WDW\018\02_開発環境\Roly-Poly\Project17\player.cpp(327,27): warning C4305: '+=': 'double' から 'float' へ切り詰めます。
-C:\2WDW\018\02_開発環境\Roly-Poly\Project17\player.cpp(331,27): warning C4305: '-=': 'double' から 'float' へ切り詰めます。
-C:\2WDW\018\02_開発環境\Roly-Poly\Project17\player.cpp(337,26): warning C4305: '+=': 'double' から 'float' へ切り詰めます。
-C:\2WDW\018\02_開発環境\Roly-Poly\Project17\player.cpp(341,26): warning C4305: '-=': 'double' から 'float' へ切り詰めます。
-  ranking.cpp
-  renderer.cpp
-  scene.cpp
-  score.cpp
-  texture.cpp
-  title.cpp
-  util.cpp
-C:\2WDW\018\02_開発環境\Roly-Poly\Project17\util.cpp(242,15): warning C4244: '=': 'int' から 'float' への変換です。データが失われる可能性があります。
-C:\2WDW\018\02_開発環境\Roly-Poly\Project17\util.cpp(243,15): warning C4244: '=': 'int' から 'float' への変換です。データが失われる可能性があります。
-C:\2WDW\018\02_開発環境\Roly-Poly\Project17\util.cpp(244,15): warning C4244: '=': 'int' から 'float' への変換です。データが失われる可能性があります。
-  wall.cpp
   コード生成しています。
-  152 of 1225 functions (12.4%) were compiled, the rest were copied from previous compilation.
-    9 functions were new in current compilation
-    99 functions had inline decision re-evaluated but remain unchanged
+  1 of 1225 functions (<0.1%) were compiled, the rest were copied from previous compilation.
+    0 functions were new in current compilation
+    6 functions had inline decision re-evaluated but remain unchanged
   コード生成が終了しました。
   Project17.vcxproj -> C:\2WDW\018\02_開発環境\Roly-Poly\Project17\Project17.exe

@@ -91,6 +91,7 @@ HRESULT CManager::Init(HINSTANCE hInstance, HWND hWnd, BOOL bWindow)
 		m_pTexture->Register("data\\TEXTURE\\ranking_4_000.png");		// 順位表示_4
 		m_pTexture->Register("data\\TEXTURE\\ranking_5_000.png");		// 順位表示_5
 		m_pTexture->Register("data\\TEXTURE\\bg.png");					// ランキング背景
+		m_pTexture->Register("data\\TEXTURE\\number001.png");
 	}
 
 	//--- キーボードインスタンス生成・初期化 ---//

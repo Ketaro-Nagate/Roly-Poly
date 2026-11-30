@@ -252,6 +252,16 @@ void CRenderer::Draw(void)
 		// ZBuff‚ğŒ³‚É–ß‚·
 		pDevice->SetDepthStencilSurface(pZBuffDef);
 
+	// GetRenderTarget / GetDepthStencilSurface ‚Åæ“¾‚µ‚½COMQÆ‚ğ•Ô‚·
+	if (pRenderDef != nullptr)
+	{
+		 pRenderDef->Release();
+	}
+	if (pZBuffDef != nullptr)
+	{
+		 pZBuffDef->Release();
+	}
+
 		// ƒ|ƒŠƒSƒ“•`‰æ
 		CObject::DrawAll();
 

@@ -7,9 +7,8 @@ Scene {
 	head 40.6411
 	pich 0.3008
 	bank -0.0400
-	ortho 1
+	ortho 0
 	zoom2 5.0000
-	zoom_pers 5.0000
 	amb 0.250 0.250 0.250
 	dirlights 1 {
 		light {

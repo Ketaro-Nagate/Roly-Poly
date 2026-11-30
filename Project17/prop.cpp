@@ -81,7 +81,10 @@ void CProp::Load(const char* cpFilePath)
 //==================================================================================
 void CProp::Unload(void)
 {
-	
+	m_vpBall.clear();
+	m_vpCube.clear();
+	m_vpField.clear();
+	m_vpWall.clear();
 }
 
 //==================================================================================
@@ -126,74 +129,14 @@ void CProp::LoadProp(FILE* pFile)
 				(void)fscanf(pFile, "%s", &aStr);
 
 				//=====================================================================//
-				//---------------------- プレイヤーの配置情報 -------------------------//
-				if (strcmp(aStr, "SET_PLAYER") == 0)
-				{
-					while (strcmp(aStr, "END_PLAYERSET") != 0)
-					{
-						memset(aStr, NULL, sizeof(aStr));
-						(void)fscanf(pFile, "%s", &aStr);
-
-						//--- 位置 ---//
-						if (strcmp(aStr, "POS") == 0)
-						{
-							fscanf(pFile, " = %f %f %f", &m_Playerpos.x, &m_Playerpos.y, &m_Playerpos.z);
-						}
-
-						//--- 角度 ---//
-						if (strcmp(aStr, "ROT") == 0)
-						{
-							fscanf(pFile, " = %f %f %f", &m_Playerrot.x, &m_Playerrot.y, &m_Playerrot.z);
-						}
-					}
-				}
-
-				//=====================================================================//
-				//---------------------- アイテムの配置情報 -------------------------//
-#if 1
-				if (strcmp(aStr, "SET_ITEM") == 0)
-				{
-					int nId = 0;			// モデル番号
-					D3DXVECTOR3 pos, rot;	// 位置・角度
-
-					while (strcmp(aStr, "END_ITEMSET") != 0)
-					{
-						memset(aStr, NULL, sizeof(aStr));
-						(void)fscanf(pFile, "%s", &aStr);
-
-						//--- モデル番号保存 ---//
-						if (strcmp(aStr, "MODELNUMBER") == 0)
-						{
-							fscanf(pFile, " = %d", &nId);
-						}
-
-						//--- 位置 ---//
-						if (strcmp(aStr, "POS") == 0)
-						{
-							fscanf(pFile, " = %f %f %f", &pos.x, &pos.y, &pos.z);
-						}
-
-						//--- 角度 ---//
-						if (strcmp(aStr, "ROT") == 0)
-						{
-							fscanf(pFile, " = %f %f %f", &rot.x, &rot.y, &rot.z);
-						}
-					}
-
-					// アイテムデータ読み取り終了・セット
-					CItem::Create(pos, rot, acFileName[nId]);
-					m_nCntModel++;
-				}
-#endif // 0
-				//=====================================================================//
 				//---------------- マップ球オブジェクトの配置情報 -----------------------//
 #if 1
-				if (strcmp(aStr, "SET_OBJECT") == 0)
+				if (strcmp(aStr, "SET_BALLOBJECT") == 0)
 				{
 					int nId = 0;			// モデル番号
 					D3DXVECTOR3 pos, rot;	// 位置・角度
 
-					while (strcmp(aStr, "END_OBJECT") != 0)
+					while (strcmp(aStr, "END_BALLOBJECT") != 0)
 					{
 						memset(aStr, NULL, sizeof(aStr));
 						(void)fscanf(pFile, "%s", &aStr);
@@ -218,7 +161,7 @@ void CProp::LoadProp(FILE* pFile)
 					}
 
 					// 球オブジェクトデータ読み取り終了・セット
-					CBallObject::Create(pos, rot, 100.0f, acFileName[nId]);
+					m_vpBall.push_back(CBallObject::Create(pos, rot, 100.0f, acFileName[nId]));
 					m_nCntModel++;
 				}
 #endif // 0
@@ -262,8 +205,8 @@ void CProp::LoadProp(FILE* pFile)
 						}
 					}
 
-					// 球オブジェクトデータ読み取り終了・セット
-					CCubeObject::Create(pos, rot, size, acFileName[nId]);
+					// 箱オブジェクトデータ読み取り終了・セット
+					m_vpCube.push_back(CCubeObject::Create(pos, rot, size, acFileName[nId]));
 					m_nCntModel++;
 				}
 #endif // 0
@@ -320,7 +263,7 @@ void CProp::LoadProp(FILE* pFile)
 					}
 
 					// 壁の設置データ読み取り終了・セット
-					CWall::Create(pos, rot, size, pTexture->GetAddress(nTexId));
+					m_vpWall.push_back(CWall::Create(pos, rot, size, pTexture->GetAddress(nTexId)));
 				}
 #endif // 0
 
@@ -357,21 +300,10 @@ void CProp::LoadProp(FILE* pFile)
 					}
 
 					// 壁の設置データ読み取り終了・セット
-					CField::Create(pos, size, pTexture->GetAddress(nTexId), 200.0f);
+					m_vpField.push_back(CField::Create(pos, size, pTexture->GetAddress(nTexId), 200.0f));
 				}
 #endif // 0
 			}
 		}
 	}
-}
-
-//==================================================================================
-// プレイヤーデータの送信
-// 使用する際、Propの生成 → プレイヤーを確実に行うこと
-//==================================================================================
-void CProp::SendPlayer(CPlayer* pPlayer)
-{
-	// プレイヤーにテキストからのデータを送信
-	pPlayer->SetPos(m_Playerpos);
-	pPlayer->SetRot(m_Playerrot);
 }

@@ -237,6 +237,15 @@ void CPlayer::Uninit(void)
 		m_pBuffMat = nullptr;
 	}
 
+	for (int nCnt = 0; nCnt < MAX_TEXTURE; nCnt++)
+	{
+		if (m_aTexture[nCnt] != nullptr)
+		{
+			m_aTexture[nCnt]->Release();
+			m_aTexture[nCnt] = nullptr;
+		}
+	}
+
 	// オービットの破棄
 	if (m_pOrbit != nullptr)
 	{

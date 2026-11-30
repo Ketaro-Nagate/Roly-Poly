@@ -134,6 +134,12 @@ void CRanking::Uninit(void)
 		
 	}
 #endif // !_ONLINE_RANKING
+
+	m_vpRank.clear();
+	m_vpScore.clear();
+
+	// オブジェクトを破棄
+	CObject::ReleaseAll();
 }
 
 //==================================================================================
