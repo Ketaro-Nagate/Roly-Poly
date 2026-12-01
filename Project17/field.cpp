@@ -19,6 +19,7 @@
 //==================================================================================
 CField::CField()
 {
+    m_nTexIdx = 0;
 	m_pos = NULL_D3DXVECTOR3;
 	m_rot = NULL_D3DXVECTOR3;
 	m_size = NULL_D3DXVECTOR3;

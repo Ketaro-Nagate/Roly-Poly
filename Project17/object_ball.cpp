@@ -29,6 +29,7 @@
 //==================================================================================
 CBallObject::CBallObject()
 {
+    m_nModelIdx = 0;
 	m_pos = NULL_D3DXVECTOR3;		// ˆÊ’u
 	m_rot = NULL_D3DXVECTOR3;		// Šp“x
 	m_fRadius = SIZE;

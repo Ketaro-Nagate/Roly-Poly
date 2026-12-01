@@ -1,6 +1,2 @@
-﻿  number.cpp
-  object3D.cpp
-C:\2WDW\018\02_開発環境\Roly-Poly\Project17\object3D.cpp(514,21): warning C4101: 'pTextureMT': ローカル変数は 1 度も使われていません。
-  title.cpp
-  コードを生成中...
+﻿  prop.cpp
   Project17.vcxproj -> C:\2WDW\018\02_開発環境\Roly-Poly\Project17\Project17.exe

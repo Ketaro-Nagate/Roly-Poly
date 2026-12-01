@@ -20,6 +20,7 @@
 //==================================================================================
 CWall::CWall()
 {
+    m_nTexIdx = 0;
 	m_pos = NULL_D3DXVECTOR3;
 	m_rot = NULL_D3DXVECTOR3;
 	m_vecNor = NULL_D3DXVECTOR3;

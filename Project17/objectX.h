@@ -44,6 +44,7 @@ public:
 	void SetRot(const D3DXVECTOR3 rot) { m_rot = rot; }
 	void SetScale(D3DXVECTOR3 scale) { m_Scaling = scale; }
 	void SwitchScaling(bool bScaling) { m_bScaling = bScaling; }
+	void SetAlpha(float alpha) { m_fAlpha = (alpha < 0.0f) ? 0.0f : ((alpha > 1.0f) ? 1.0f : alpha); }
 
 private:
 	LPD3DXMESH m_pMesh;					// メッシュ（頂点情報）へのポインタ
@@ -57,6 +58,7 @@ private:
 
 	D3DXVECTOR3 m_Scaling;				// モデルのサイズ倍率
 	bool m_bScaling;					// モデルのサイズ変更を行うか
+	float m_fAlpha;						// モデルの透明度
 };
 
 #endif // !_OBJECTX_H_

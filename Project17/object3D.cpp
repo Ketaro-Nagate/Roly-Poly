@@ -455,20 +455,7 @@ void CObject3D::Uninit(void)
 //==================================================================================
 void CObject3D::Update(void)
 {
-	CManager* pManager = CManager::GetManager();
-	CInputKeyboard* pKey = pManager->GetInputKeyboard();
-
-	if (pKey->GetPress(DIK_1))
-	{
-		m_rot.y += 0.01f;
-	}
-
-	if (pKey->GetPress(DIK_2))
-	{
-		m_rot.y -= 0.01f;
-	}
-
-	RotCorrection(&m_rot);
+	
 }
 
 //==================================================================================

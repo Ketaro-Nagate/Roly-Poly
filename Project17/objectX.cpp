@@ -31,6 +31,7 @@ CObjectX::CObjectX()
 	m_dwNumMat = NULL;
 	m_pMesh = NULL;
 	m_bScaling = false;
+	m_fAlpha = 1.0f;
 }
 
 //==================================================================================
@@ -235,7 +236,9 @@ void CObjectX::Draw(void)
 		for (int nCntMat = 0; nCntMat < (int)m_dwNumMat; nCntMat++)
 		{
 			// マテリアルの設定
-			pDevice->SetMaterial(&pMat[nCntMat].MatD3D);
+			D3DMATERIAL9 material = pMat[nCntMat].MatD3D;
+		material.Diffuse.a *= m_fAlpha;
+		pDevice->SetMaterial(&material);
 
 			// テクスチャの設定
 			if (m_vnTexIdx[nCntMat] != -1)
@@ -309,7 +312,9 @@ void CObjectX::DrawScaling(D3DXVECTOR3 size)
 	for (int nCntMat = 0; nCntMat < (int)m_dwNumMat; nCntMat++)
 	{
 		// マテリアルの設定
-		pDevice->SetMaterial(&pMat[nCntMat].MatD3D);
+		D3DMATERIAL9 material = pMat[nCntMat].MatD3D;
+		material.Diffuse.a *= m_fAlpha;
+		pDevice->SetMaterial(&material);
 
 		// テクスチャの設定
 		if (m_vnTexIdx[nCntMat] != -1)

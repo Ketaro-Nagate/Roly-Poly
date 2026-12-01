@@ -7,7 +7,9 @@
 #include "main.h"
 #include "object.h"
 #include "objectX.h"
-#include <vector>y
+#include <vector>
+#include <string>
+#include <istream>
 
 //**********************************************************************************
 // マクロ定義
@@ -30,12 +32,21 @@ class CBallObject;
 class CProp
 {
 public:
+	struct PROP_MODEL_INFO
+	{
+		enum MODEL_TYPE { MODEL_UNKNOWN, MODEL_BALL, MODEL_CUBE };
+		int index;                 // 読み込み順のモデル番号
+		std::string path;          // モデルファイルのパス
+		D3DXVECTOR2 size;          // 球の半径、またはキューブの横幅と縦幅
+		MODEL_TYPE type;           // モデルの種別
+	};
 	CProp();
 	~CProp();
 
 	void Load(const char* cpFilePath);
 	void Unload(void);
-	void LoadProp(FILE* pFile);
+	void LoadProp(std::istream& readfile);
+	void WriteSetData(void);
 
 	int GetCreateModel(void) { return m_nCntModel; }
 	void AddDeath(void) { m_nCountDeath++; }
@@ -52,6 +63,8 @@ private:
 	std::vector<CField*>m_vpField;					// 床へのポインタ
 	std::vector<CCubeObject*>m_vpCube;				// 箱オブジェクトへのポインタ
 	std::vector<CBallObject*>m_vpBall;				// 球オブジェクトへのポインタ
+    std::vector<std::string> m_vModelFileNames;
+	std::vector<PROP_MODEL_INFO> m_vModelInfo;
 
 	D3DXVECTOR3 m_Playerpos;						// プレイヤーの位置
 	D3DXVECTOR3 m_Playerrot;						// プレイヤーの角度

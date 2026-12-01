@@ -41,6 +41,8 @@ public:
 	D3DXCOLOR GetColor(void) { return m_col; }
 	float GetHeight(D3DXVECTOR3 pos);
 
+    D3DXVECTOR3 GetSize(void) { return m_size; }
+
 private:
 	D3DXMATRIX m_mtxWorld;						// ワールドマトリックス
 	LPDIRECT3DTEXTURE9 m_pTexture;				// テクスチャのポインタ
