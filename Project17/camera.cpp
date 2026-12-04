@@ -16,6 +16,8 @@
 #include "DebugProc.h"
 #include "player.h"
 #include "scene.h"
+#include "game.h"
+#include "prop.h"
 
 //#include "scene.h"
 
@@ -31,9 +33,9 @@
 #define CAM_FOLLOW_SPEED (0.4f)				// カメラ追従の減速係数	
 #define POSR_Y			(50.0f)				// プレイヤーより少し上に
 #define PR_DISTANCE		(500.0f)			// 視点・注視点の距離
-#define PR_DISTANCE		(500.0f)			// プレイヤーと注視点の距離
+#define PR_DISTANCE		(300.0f)			// プレイヤーと注視点の距離
 
-#define START_ROTX		(0.5f)				// 開始時のカメラの角度.x
+#define START_ROTX		(0.3f)				// 開始時のカメラの角度.x
 #define MAX_UP_ROTX		(1.0f)				// 角度.xの最大値
 #define MIN_DOWN_ROTX	(1.0f)				// 角度.xの最小値
 
@@ -120,6 +122,8 @@ void CCamera::Update(void)
 		//----- 視点基準変更 -----//
 		if (m_bControl == false)
 		{// プレイヤー追従
+			pDebugProc->PrintDebug("カメラ距離 : %f\n", m_PRDistance);
+
 			D3DXVECTOR3 pPPos = pPlayer->GetPos();		// プレイヤーの位置
 
 			//====== プレイヤー状態 =====//
@@ -132,12 +136,22 @@ void CCamera::Update(void)
 				PlayerDead(pPlayer);
 			}
 		}
+		else	// カメラ操作モード
+		{
+			CProp* pProp = static_cast<CGame*>(pManager->GetScene())->GetPropA();
+
+			// オブジェクト配置中か
+			if (pProp->GetSetMode())
+			{
+				PropSetting(pProp);
+			}
+			else
+			{
+				// 視点移動
+				Control(pKey);
+			}
+		}
 	}
-
-	// 視点移動
-	Control(pKey);
-
-	pDebugProc->PrintDebug("カメラ距離 : %f\n", m_PRDistance);
 
 	//--- カメラの角度を正規化 ---//
 	RotCorrection(&m_rot);
@@ -260,90 +274,86 @@ void CCamera::PlayerDead(CPlayer* pPlayer)
 //==================================================================================
 void CCamera::Control(CInputKeyboard* pKey)
 {
-	// カメラ操作時
-	if (m_bControl == true)
+	// 注視点を移動させる
+	if (pKey->GetPress(DIK_W))
 	{
-		// 注視点を移動させる
-		if (pKey->GetPress(DIK_W))
-		{
-			if (pKey->GetPress(DIK_A))
-			{// WA
-				m_posR.x += sinf(RotCorrection(m_rot.y + D3DX_PI * -0.25f)) * CONTROL_SPEED;		// CamRot + ↖Rot
-				m_posR.z += cosf(RotCorrection(m_rot.y + D3DX_PI * -0.25f)) * CONTROL_SPEED;
-				m_rotDest.y = RotCorrection(m_rot.y + D3DX_PI * 0.75f);
-			}
-			else if (pKey->GetPress(DIK_D))
-			{// WA
-				m_posR.x += sinf(RotCorrection(m_rot.y + D3DX_PI * 0.25f)) * CONTROL_SPEED;			// CamRot + ↗Rot
-				m_posR.z += cosf(RotCorrection(m_rot.y + D3DX_PI * 0.25f)) * CONTROL_SPEED;
-				m_rotDest.y = RotCorrection(m_rot.y + D3DX_PI * -0.75f);
-			}
-			else
-			{// W
-				m_posR.x += sinf(m_rot.y) * CONTROL_SPEED;											// Only CamRot
-				m_posR.z += cosf(m_rot.y) * CONTROL_SPEED;
-				m_rotDest.y = RotCorrection(m_rot.y + D3DX_PI);
-			}
-		}
-		else if (pKey->GetPress(DIK_S))
-		{
-			if (pKey->GetPress(DIK_A))
-			{// WS
-				m_posR.x += sinf(RotCorrection(m_rot.y + D3DX_PI * -0.75f)) * CONTROL_SPEED;		// CamRot + ↙Rot
-				m_posR.z += cosf(RotCorrection(m_rot.y + D3DX_PI * -0.75f)) * CONTROL_SPEED;
-				m_rotDest.y = RotCorrection(m_rot.y + D3DX_PI * 0.25f);
-			}
-			else if (pKey->GetPress(DIK_D))
-			{// WS
-				m_posR.x += sinf(RotCorrection(m_rot.y + D3DX_PI * 0.75f)) * CONTROL_SPEED;			// CamRot + ↘Rot
-				m_posR.z += cosf(RotCorrection(m_rot.y + D3DX_PI * 0.75f)) * CONTROL_SPEED;
-				m_rotDest.y = RotCorrection(m_rot.y + D3DX_PI * -0.25f);
-			}
-			else
-			{// S
-				m_posR.x -= sinf(m_rot.y) * CONTROL_SPEED;
-				m_posR.z -= cosf(m_rot.y) * CONTROL_SPEED;
-				m_rotDest.y = RotCorrection(m_rot.y);
-			}
-		}
-		else if (pKey->GetPress(DIK_A))
-		{// A
-			m_posR.x -= sinf(RotCorrection(m_rot.y + D3DX_PI * 0.5f)) * CONTROL_SPEED;
-			m_posR.z -= cosf(RotCorrection(m_rot.y + D3DX_PI * 0.5f)) * CONTROL_SPEED;
-			m_rotDest.y = RotCorrection(m_rot.y + D3DX_PI * 0.5f);
-
+		if (pKey->GetPress(DIK_A))
+		{// WA
+			m_posR.x += sinf(RotCorrection(m_rot.y + D3DX_PI * -0.25f)) * CONTROL_SPEED;		// CamRot + ↖Rot
+			m_posR.z += cosf(RotCorrection(m_rot.y + D3DX_PI * -0.25f)) * CONTROL_SPEED;
+			m_rotDest.y = RotCorrection(m_rot.y + D3DX_PI * 0.75f);
 		}
 		else if (pKey->GetPress(DIK_D))
-		{// D
-			m_posR.x += sinf(RotCorrection(m_rot.y + D3DX_PI * 0.5f)) * CONTROL_SPEED;
-			m_posR.z += cosf(RotCorrection(m_rot.y + D3DX_PI * 0.5f)) * CONTROL_SPEED;
-			m_rotDest.y = RotCorrection(m_rot.y + D3DX_PI * -0.5f);
+		{// WA
+			m_posR.x += sinf(RotCorrection(m_rot.y + D3DX_PI * 0.25f)) * CONTROL_SPEED;			// CamRot + ↗Rot
+			m_posR.z += cosf(RotCorrection(m_rot.y + D3DX_PI * 0.25f)) * CONTROL_SPEED;
+			m_rotDest.y = RotCorrection(m_rot.y + D3DX_PI * -0.75f);
 		}
+		else
+		{// W
+			m_posR.x += sinf(m_rot.y) * CONTROL_SPEED;											// Only CamRot
+			m_posR.z += cosf(m_rot.y) * CONTROL_SPEED;
+			m_rotDest.y = RotCorrection(m_rot.y + D3DX_PI);
+		}
+	}
+	else if (pKey->GetPress(DIK_S))
+	{
+		if (pKey->GetPress(DIK_A))
+		{// WS
+			m_posR.x += sinf(RotCorrection(m_rot.y + D3DX_PI * -0.75f)) * CONTROL_SPEED;		// CamRot + ↙Rot
+			m_posR.z += cosf(RotCorrection(m_rot.y + D3DX_PI * -0.75f)) * CONTROL_SPEED;
+			m_rotDest.y = RotCorrection(m_rot.y + D3DX_PI * 0.25f);
+		}
+		else if (pKey->GetPress(DIK_D))
+		{// WS
+			m_posR.x += sinf(RotCorrection(m_rot.y + D3DX_PI * 0.75f)) * CONTROL_SPEED;			// CamRot + ↘Rot
+			m_posR.z += cosf(RotCorrection(m_rot.y + D3DX_PI * 0.75f)) * CONTROL_SPEED;
+			m_rotDest.y = RotCorrection(m_rot.y + D3DX_PI * -0.25f);
+		}
+		else
+		{// S
+			m_posR.x -= sinf(m_rot.y) * CONTROL_SPEED;
+			m_posR.z -= cosf(m_rot.y) * CONTROL_SPEED;
+			m_rotDest.y = RotCorrection(m_rot.y);
+		}
+	}
+	else if (pKey->GetPress(DIK_A))
+	{// A
+		m_posR.x -= sinf(RotCorrection(m_rot.y + D3DX_PI * 0.5f)) * CONTROL_SPEED;
+		m_posR.z -= cosf(RotCorrection(m_rot.y + D3DX_PI * 0.5f)) * CONTROL_SPEED;
+		m_rotDest.y = RotCorrection(m_rot.y + D3DX_PI * 0.5f);
 
-		//--- 視点に注視点を追わせる ---//
-		m_posV.x = m_posR.x - cosf(m_rot.x) * sinf(m_rot.y) * m_PRDistance;
-		m_posV.z = m_posR.z - cosf(m_rot.x) * cosf(m_rot.y) * m_PRDistance;
-		m_posV.y = m_posR.y + sinf(m_rot.x) * m_PRDistance;
+	}
+	else if (pKey->GetPress(DIK_D))
+	{// D
+		m_posR.x += sinf(RotCorrection(m_rot.y + D3DX_PI * 0.5f)) * CONTROL_SPEED;
+		m_posR.z += cosf(RotCorrection(m_rot.y + D3DX_PI * 0.5f)) * CONTROL_SPEED;
+		m_rotDest.y = RotCorrection(m_rot.y + D3DX_PI * -0.5f);
+	}
 
-		// 視点⇔注視点距離調整
-		if (pKey->GetPress(DIK_RSHIFT))
-		{
-			m_PRDistance += 2.0f;
-		}
-		if (pKey->GetPress(DIK_LSHIFT))
-		{
-			m_PRDistance -= 2.0f;
-		}
+	//--- 視点に注視点を追わせる ---//
+	m_posV.x = m_posR.x - cosf(m_rot.x) * sinf(m_rot.y) * m_PRDistance;
+	m_posV.z = m_posR.z - cosf(m_rot.x) * cosf(m_rot.y) * m_PRDistance;
+	m_posV.y = m_posR.y + sinf(m_rot.x) * m_PRDistance;
 
-		//--- 注視点の上下 ---//
-		if (pKey->GetPress(DIK_SPACE))
-		{
-			m_posR.y += 5.0f;
-		}
-		if (pKey->GetPress(DIK_LCONTROL))
-		{
-			m_posR.y -= 5.0f;
-		}
+	// 視点⇔注視点距離調整
+	if (pKey->GetPress(DIK_RSHIFT))
+	{
+		m_PRDistance += 2.0f;
+	}
+	if (pKey->GetPress(DIK_LSHIFT))
+	{
+		m_PRDistance -= 2.0f;
+	}
+
+	//--- 注視点の上下 ---//
+	if (pKey->GetPress(DIK_SPACE))
+	{
+		m_posR.y += 5.0f;
+	}
+	if (pKey->GetPress(DIK_LCONTROL))
+	{
+		m_posR.y -= 5.0f;
 	}
 
 	//--- 視点を回す---//
@@ -363,6 +373,44 @@ void CCamera::Control(CInputKeyboard* pKey)
 	}
 
 	if (pKey->GetPress(DIK_DOWN) && m_rot.x > 0.0f)
+	{
+		m_rot.x -= 0.1f;
+	}
+}
+
+//==================================================================================
+// オブジェクト設置中
+//==================================================================================
+void CCamera::PropSetting(CProp* pProp)
+{
+	// プレビューの位置に注視点を固定
+	m_posR = *pProp->GetPreviewPos();
+
+	// 注視点に視点を追わせる
+	D3DXVECTOR3* prepos = pProp->GetPreviewPos();
+	m_posV.x = prepos->x - sinf(m_rot.y) * 1000.0f;
+	m_posV.z = prepos->z - cosf(m_rot.y) * 1000.0f;
+	m_posV.y = prepos->y + sinf(m_rot.x) * 500.0f;
+
+	CInputKeyboard* pKey = CManager::GetManager()->GetInputKeyboard();
+
+	//--- 視点を回す---//
+	if (pKey->GetPress(DIK_RIGHT))
+	{
+		m_rot.y += 0.01f;
+	}
+	if (pKey->GetPress(DIK_LEFT))
+	{
+		m_rot.y -= 0.01f;
+	}
+
+	//--- 視点の上下 ---//
+	if (pKey->GetPress(DIK_UP) && m_rot.x < 1.5f)
+	{
+		m_rot.x += 0.1f;
+	}
+
+	if (pKey->GetPress(DIK_DOWN) && m_rot.x > -1.5f)
 	{
 		m_rot.x -= 0.1f;
 	}

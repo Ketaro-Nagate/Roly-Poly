@@ -166,6 +166,7 @@
     <ClCompile Include="object.cpp" />
     <ClCompile Include="object2D.cpp" />
     <ClCompile Include="object3D.cpp" />
+    <ClCompile Include="CObject3D_Hit.cpp" />
     <ClCompile Include="objectX.cpp" />
     <ClCompile Include="object_ball.cpp" />
     <ClCompile Include="object_cube.cpp" />
@@ -206,6 +207,7 @@
     <ClInclude Include="object.h" />
     <ClInclude Include="object2D.h" />
     <ClInclude Include="object3D.h" />
+    <ClInclude Include="CObject3D_Hit.h" />
     <ClInclude Include="objectX.h" />
     <ClInclude Include="object_ball.h" />
     <ClInclude Include="object_cube.h" />

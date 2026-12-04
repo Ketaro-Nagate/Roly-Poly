@@ -136,7 +136,7 @@ void CDebugProc::PrintDebug(const char* fmt, ...)
 	{// è¡ÇπÇÈÇÊÇ§Ç…Ç∑ÇÈ
 		va_list ap;
 		char aBuffer[2048] = {};
-		char aValue[64] = {};
+		char aValue[128] = {};
 
 		va_start(ap, fmt);
 
@@ -169,6 +169,7 @@ void CDebugProc::PrintDebug(const char* fmt, ...)
 			{
 				aBuffer[strlen(aBuffer)] = fmt[i];
 			}
+
 		}
 
 		va_end(ap);

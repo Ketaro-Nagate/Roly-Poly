@@ -93,6 +93,9 @@
     <ClCompile Include="object3D.cpp">
       <Filter>ソース ファイル\object</Filter>
     </ClCompile>
+    <ClCompile Include="CObject3D_Hit.cpp">
+      <Filter>ソース ファイル\object</Filter>
+    </ClCompile>
     <ClCompile Include="objectX.cpp">
       <Filter>ソース ファイル\object</Filter>
     </ClCompile>
@@ -213,6 +216,9 @@
       <Filter>ヘッダー ファイル\object</Filter>
     </ClInclude>
     <ClInclude Include="object3D.h">
+      <Filter>ヘッダー ファイル\object</Filter>
+    </ClInclude>
+    <ClInclude Include="CObject3D_Hit.h">
       <Filter>ヘッダー ファイル\object</Filter>
     </ClInclude>
     <ClInclude Include="objectX.h">

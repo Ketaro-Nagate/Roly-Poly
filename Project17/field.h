@@ -19,10 +19,8 @@ public:
 	CField();
 	~CField();
 
-	static CField *Create(D3DXVECTOR3 pos, D3DXVECTOR3 size);
 	static CField *Create(D3DXVECTOR3 pos, D3DXVECTOR3 size, LPDIRECT3DTEXTURE9 texture, const float fTexSplit);
 
-	HRESULT Init(D3DXVECTOR3 pos, D3DXVECTOR3 size);
 	HRESULT Init(D3DXVECTOR3 pos, D3DXVECTOR3 size, LPDIRECT3DTEXTURE9 texture, const float fTexSplit);
 	void uninit(void);
 	void Update(void);

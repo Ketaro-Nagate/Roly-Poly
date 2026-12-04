@@ -33,21 +33,6 @@ CField::~CField()
 }
 
 //==================================================================================
-// 生成
-//==================================================================================
-CField* CField::Create(D3DXVECTOR3 pos, D3DXVECTOR3 size)
-{
-	// インスタンス生成
-	CField *pField = new CField;
-
-	// 初期化
-	pField->Init(pos, size);
-
-	// ポインタを返す
-	return pField;
-}
-
-//==================================================================================
 // 生成(テクスチャ指定)
 //==================================================================================
 CField* CField::Create(D3DXVECTOR3 pos, D3DXVECTOR3 size, LPDIRECT3DTEXTURE9 texture, const float fTexSplit)
@@ -61,35 +46,6 @@ CField* CField::Create(D3DXVECTOR3 pos, D3DXVECTOR3 size, LPDIRECT3DTEXTURE9 tex
 	// ポインタを返す
 	return pField;
 }
-
-//==================================================================================
-// 初期化
-//==================================================================================
-HRESULT CField::Init(D3DXVECTOR3 pos, D3DXVECTOR3 size)
-{
-	// 3Dオブジェクトの初期化処理
-	if (CObject3D::Init(pos, size) == S_OK)
-	{
-		// 値保存
-		m_pos = pos;
-		m_size = size;
-
-		float fLength = 0.0f;		// 対角線の長さ
-		float fAngle = 0.0f;		// 対角線の角度
-
-		fLength = sqrtf(size.x * size.x + size.z * size.z) * 0.5f;
-		fAngle = (float)atan2(size.x, size.z);
-
-		m_size.x = sinf(m_rot.y + fAngle) * fLength;
-		m_size.y = size.y;
-		m_size.z = cosf(m_rot.y + fAngle) * fLength;
-
-		return S_OK;
-	}
-
-	return false;
-}
-
 
 //==================================================================================
 // 初期化(テクスチャ指定)

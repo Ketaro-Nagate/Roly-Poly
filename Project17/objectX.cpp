@@ -198,6 +198,9 @@ void CObjectX::Update(void)
 //==================================================================================
 void CObjectX::Draw(void)
 {
+	// Alphaが0なら描画を省略し、深度バッファにも影響させない。
+	if (m_fAlpha <= 0.0f) return;
+
 	if (m_bScaling == false)
 	{
 		// デバイスを取得
@@ -205,6 +208,15 @@ void CObjectX::Draw(void)
 		CRenderer* pRenderer = pManager->GetRenderer();
 		LPDIRECT3DDEVICE9 pDevice = pRenderer->GetDevice();
 		CTexture* pTexture = pManager->GetTexture();
+
+		// 半透明モデルの描画中だけ深度書き込みを止め、元の設定を保存する。
+		DWORD dwZWriteEnable = TRUE;
+		const bool bTransparent = (m_fAlpha < 1.0f);
+		if (bTransparent)
+		{
+			pDevice->GetRenderState(D3DRS_ZWRITEENABLE, &dwZWriteEnable);
+			pDevice->SetRenderState(D3DRS_ZWRITEENABLE, FALSE);
+		}
 
 		D3DXMATRIX mtxRot, mtxTrans;	// 計算用マトリックス
 		D3DMATERIAL9 matDef;			// 現在のマテリアル保存用
@@ -258,6 +270,9 @@ void CObjectX::Draw(void)
 
 		// 保存していたマテリアルを戻す
 		pDevice->SetMaterial(&matDef);
+
+		// 描画後に深度書き込み設定を元へ戻す。
+		if (bTransparent) pDevice->SetRenderState(D3DRS_ZWRITEENABLE, dwZWriteEnable);
 	}
 	else
 	{
@@ -271,11 +286,23 @@ void CObjectX::Draw(void)
 //==================================================================================
 void CObjectX::DrawScaling(D3DXVECTOR3 size)
 {
+	// Alphaが0なら描画を省略し、深度バッファにも影響させない。
+	if (m_fAlpha <= 0.0f) return;
+
 	// デバイスを取得
 	CManager* pManager = CManager::GetManager();
 	CRenderer* pRenderer = pManager->GetRenderer();
 	LPDIRECT3DDEVICE9 pDevice = pRenderer->GetDevice();
 	CTexture* pTexture = pManager->GetTexture();
+
+	// 半透明モデルの描画中だけ深度書き込みを止め、元の設定を保存する。
+	DWORD dwZWriteEnable = TRUE;
+	const bool bTransparent = (m_fAlpha < 1.0f);
+	if (bTransparent)
+	{
+		pDevice->GetRenderState(D3DRS_ZWRITEENABLE, &dwZWriteEnable);
+		pDevice->SetRenderState(D3DRS_ZWRITEENABLE, FALSE);
+	}
 
 	D3DXMATRIX mtxRot, mtxTrans;	// 計算用マトリックス
 	D3DMATERIAL9 matDef;			// 現在のマテリアル保存用
@@ -333,4 +360,7 @@ void CObjectX::DrawScaling(D3DXVECTOR3 size)
 
 	// 保存していたマテリアルを戻す
 	pDevice->SetMaterial(&matDef);
+
+	// 描画後に深度書き込み設定を元へ戻す。
+	if (bTransparent) pDevice->SetRenderState(D3DRS_ZWRITEENABLE, dwZWriteEnable);
 }

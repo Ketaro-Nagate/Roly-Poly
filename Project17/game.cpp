@@ -21,6 +21,8 @@
 #include "item_manager.h"
 #include "object2D.h"
 #include "enemy_manager.h"
+#include "DebugProc.h"
+#include "CObject3D_Hit.h"
 
 //**********************************************************************************
 // マクロ定義
@@ -132,7 +134,6 @@ HRESULT CGame::Init(CScene::MODE mode)
 		m_pEnemyManager = CEnemyManager::Create(120, 4);
 	}
 
-
 	return S_OK;
 }
 
@@ -202,39 +203,57 @@ void  CGame::Uninit(void)
 //==================================================================================
 // 更新
 //==================================================================================
-void  CGame::Update(void)
+void CGame::Update(void)
 {
 	CManager* pManager = CManager::GetManager();
 	CInputKeyboard* pKey = pManager->GetInputKeyboard();
+	CDebugProc* pDebug = pManager->GetDebugProc();
 
+#ifdef _DEBUG
+	// 配置中のEnterは設置に使うため、ゲームシーンの遷移を止める。
+	const bool bPlacementMode = m_pProp->DebugPlacement(m_pPlayer);
+#else
+	const bool bPlacementMode = false;
+#endif
 	m_pItemManager->Update();
+
 	m_pEnemyManager->Update();
 
 	// 制限時間タイマー加算
-	m_nCntGame++;
-	if (m_nCntGame % 60 == 0)
+	// 配置プレビュー中はカウントダウンと時間切れによるシーン遷移を止める。
+	if (!bPlacementMode)
 	{
-		m_timer->AddScore(-1);
-	}
+		// Advance elapsed game frames only while no preview is active.
+			m_nCntGame++;
+		// 60フレーム経過ごとに残り時間を1秒減らす。
+		if (m_nCntGame % 60 == 0)
+		{
+			m_timer->AddScore(-1);
+		}
 
-	// 制限時間経過で終了フラグ立てる
-	if (m_timer->GetScore() == 0)
-	{
-		EndScene(MODE_RANKING);
+		// タイマーが0ならランキング画面への終了処理を開始する。
+		if (m_timer->GetScore() == 0)
+		{
+			EndScene(MODE_RANKING);
+		}
 	}
-
-	// エンター || フラグ検知で遷移
-	if (pKey->GetTrigger(DIK_RETURN))
+	// 配置モード外でEnterを押した場合だけランキングへ移動する。
+	if (!bPlacementMode && pKey->GetTrigger(DIK_RETURN))
 	{
 		m_NextScene = MODE_RANKING;
 		pManager->SetMode(m_NextScene);
 	}
-	else if (m_bEnd == true)
+	// ほかの終了条件で遷移が予約済みなら、保存して次のシーンへ進む。
+	else if (!bPlacementMode && m_bEnd == true)
 	{
 		pManager->SetScore(m_pScore->GetScore());			// 獲得スコアを保存
 		pManager->SetTimeLimit(m_timer->GetScore());		// 残り制限時間
 		pManager->SetMode(m_NextScene);
 	}
+
+	pDebug->PrintDebug("-----------------------------------\n");
+	pDebug->PrintDebug("F1 / DebugPrint\n");
+	pDebug->PrintDebug("P  / ポーズ\n");
 	
 }
 

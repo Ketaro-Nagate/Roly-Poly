@@ -1,4 +1,4 @@
-﻿//==================================================================================
+//==================================================================================
 //
 //  ゲームマネージャー [manager.cpp]
 //  Author : NAGATE
@@ -136,9 +136,17 @@ HRESULT CManager::Init(HINSTANCE hInstance, HWND hWnd, BOOL bWindow)
 //==================================================================================
 void CManager::Uninit(void)
 {
+	// シーンと所有物を先に終了し、描画デバイスが有効な間にリソースを解放する。
+	if (m_pScene != nullptr)
+	{
+		m_pScene->Uninit();
+		delete m_pScene;
+		m_pScene = nullptr;
+	}
+
+	// シーン終了後に残った管理対象だけを解放する。
 	CObject::ReleaseAll();
 	//CObject::CheckDead();
-
 	if (m_pRenderer != nullptr)
 	{
 		// レンダラーの終了
@@ -180,17 +188,6 @@ void CManager::Uninit(void)
 		// デバッグ表示のインスタンスを破棄
 		delete m_pDebugProc;
 		m_pDebugProc = nullptr;
-	}
-
-	if (m_pScene != nullptr)
-	{
-		// シーンの終了処理
-		m_pScene->Uninit();
-
-		// シーンのインスタンスを破棄
-		delete m_pScene;
-		m_pScene = nullptr;
-
 	}
 
 	if (m_pCamera != nullptr)
@@ -240,10 +237,7 @@ void CManager::Update(void)
 		m_bPause ^= true;
 	}
 
-	// DebugProcの表示切り替え
-	m_pDebugProc->PrintDebug("-----------------------------------\n");
-	m_pDebugProc->PrintDebug("F1 / デバッグ表示切り替え\n");
-	m_pDebugProc->PrintDebug("P  / ポーズ\n");
+
 }
 
 //==================================================================================

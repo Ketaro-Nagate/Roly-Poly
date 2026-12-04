@@ -33,7 +33,7 @@ public:
 
 	void SetPos(const D3DXVECTOR3 pos) { m_pos = pos; }
 	void SetRot(const D3DXVECTOR3 rot) { m_rot = rot; }
-	void SetColor(const D3DXCOLOR col) { m_col = col; }
+	void SetColor(const D3DXCOLOR col);
 	void LoadTexture(LPDIRECT3DTEXTURE9 pTexture) { m_pTexture = pTexture; }
 
 	D3DXVECTOR3 GetPosition(void) { return m_pos; }

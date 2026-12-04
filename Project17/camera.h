@@ -13,6 +13,7 @@
 //==================================================
 class CInputKeyboard;
 class CPlayer;
+class CProp;
 
 //==================================================
 //	クラス定義
@@ -45,6 +46,7 @@ public:
 	void PlayerAlive(CPlayer* pPlayer);
 	void PlayerDead(CPlayer* pPlayer);
 	void ResetCamera(void);
+	void PropSetting(CProp* pProp);
 
 private:
 	D3DXVECTOR3 m_posV;			// 視点

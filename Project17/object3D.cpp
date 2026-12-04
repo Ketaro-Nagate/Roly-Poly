@@ -1,7 +1,7 @@
-ï»¿//==================================================================================
+//==================================================================================
 //
-// ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆï¼“â…® [object3D.cpp]
-// Author : é•·æ‰‹ã€€æ¡‚å¤ªæœ—
+// ƒIƒuƒWƒFƒNƒg‚R? [object3D.cpp]
+// Author : ’·Žè@Œj‘¾˜N
 //
 //==================================================================================
 #include "object3D.h"
@@ -12,17 +12,17 @@
 #include "texture.h"
 
 //**********************************************************************************
-//ãƒžã‚¯ãƒ­å®šç¾©
+//ƒ}ƒNƒ’è‹`
 //**********************************************************************************
-#define WALLTEX_SPLIT		// å£ã®ãƒ†ã‚¯ã‚¹ãƒãƒ£ã‚’åˆ†å‰²ã™ã‚‹ã‹
+#define WALLTEX_SPLIT		// •Ç‚ÌƒeƒNƒXƒ`ƒƒ‚ð•ªŠ„‚·‚é‚©
 
 //**********************************************************************************
-// ã‚°ãƒ­ãƒ¼ãƒãƒ«å¤‰æ•°
+// ƒOƒ[ƒoƒ‹•Ï”
 //**********************************************************************************
 float g_UpVtx = 0.0f;
 
 //==================================================================================
-// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
 //==================================================================================
 CObject3D::CObject3D()
 {
@@ -35,7 +35,7 @@ CObject3D::CObject3D()
 }
 
 //==================================================================================
-// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+// ƒfƒXƒgƒ‰ƒNƒ^
 //==================================================================================
 CObject3D::~CObject3D()
 {
@@ -43,203 +43,67 @@ CObject3D::~CObject3D()
 }
 
 //==================================================================================
-// ç”Ÿæˆ( ã‚µã‚¤ã‚ºã€ãƒ†ã‚¯ã‚¹ãƒãƒ£æŒ‡å®š )
+// ¶¬( ƒTƒCƒYAƒeƒNƒXƒ`ƒƒŽw’è )
 //==================================================================================
+void CObject3D::SetColor(const D3DXCOLOR col)
+{
+	// ’¸“_ƒJƒ‰[‚Ì•Û‘¶’l‚ðXV‚·‚éB
+	m_col = col;
+
+	// ’¸“_ƒoƒbƒtƒ@‚ª–¢¶¬‚È‚çAŽŸ‰ñ‰Šú‰»Žž‚ÉŽg‚¤F‚¾‚¯•Û‘¶‚µ‚ÄI—¹‚·‚éB
+	if (m_pVtxBuff == nullptr) return;
+
+	VERTEX_3D* pVertex = nullptr;
+
+	// ’¸“_ƒJƒ‰[‚ð‘‚«Š·‚¦‚é‚½‚ß‚É’¸“_ƒoƒbƒtƒ@‚ðƒƒbƒN‚·‚éB
+	if (FAILED(m_pVtxBuff->Lock(0, 0, (void**)&pVertex, 0))) return;
+
+	// ŽlŠpŒ`‚ð\¬‚·‚é4’¸“_‚·‚×‚Ä‚ÉV‚µ‚¢F‚ðÝ’è‚·‚éB
+	for (int i = 0; i < 4; ++i)
+	{
+		pVertex[i].col = col;
+	}
+
+	// F‚Ì‘‚«Š·‚¦‚ðI‚¦‚Ä’¸“_ƒoƒbƒtƒ@‚ðƒAƒ“ƒƒbƒN‚·‚éB
+	m_pVtxBuff->Unlock();
+}
+
 CObject3D* CObject3D::Create(const D3DXVECTOR3 pos, const D3DXVECTOR3 size, const LPDIRECT3DTEXTURE9 pTexture, const float fTexSplit)
 {
-	// ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ3Dã®ä½œæˆ
+	// ƒIƒuƒWƒFƒNƒg3D‚Ìì¬
 	CObject3D* pObject3D = new CObject3D;
 
-	// åˆæœŸåŒ–
+	// ‰Šú‰»
 	pObject3D->Init(pos, size, pTexture,fTexSplit);
 
 	return pObject3D;
 
-	//--- ç”Ÿæˆã«å¤±æ•— ---/
+	//--- ¶¬‚ÉŽ¸”s ---/
 	return NULL;
 }
 
 //==================================================================================
-// åˆæœŸåŒ–å‡¦ç†
+// ‰Šú‰»ˆ—
 //==================================================================================
 HRESULT CObject3D::Init(void)
 {
-	// ãƒ‡ãƒã‚¤ã‚¹ã®å–å¾—
-	CManager* pManager = CManager::GetManager();
-	CRenderer* pRenderer = pManager->GetRenderer();
-	LPDIRECT3DDEVICE9 pDevice = pRenderer->GetDevice();
-
-	//ãƒ†ã‚¯ã‚¹ãƒãƒ£ã®èª­ã¿è¾¼ã¿
-	D3DXCreateTextureFromFile(pDevice, "data\\TEXTURE\\hq720.jp", &m_pTexture);
-
-	//é ‚ç‚¹ãƒãƒƒãƒ•ã‚¡ã®ç”Ÿæˆ
-	pDevice->CreateVertexBuffer(sizeof(VERTEX_3D) * 4,
-		D3DUSAGE_WRITEONLY,
-		FVF_VERTEX_3D,
-		D3DPOOL_MANAGED,
-		&m_pVtxBuff,
-		NULL);
-
-	VERTEX_3D* pVtx;	//é ‚ç‚¹æƒ…å ±ã¸ã®ãƒã‚¤ãƒ³ã‚¿
-
-	//é ‚ç‚¹æƒ…å ±ã‚’ãƒ­ãƒƒã‚¯ã—ã€é ‚ç‚¹æƒ…å ±ã¸ã®ãƒã‚¤ãƒ³ã‚¿ã‚’å–å¾—
-	m_pVtxBuff->Lock(0, 0, (void**)&pVtx, 0);
-
-	//é ‚ç‚¹åº§æ¨™ã®è¨­å®š
-	pVtx[0].pos = D3DXVECTOR3(m_pos.x - 100.0f, m_pos.y, m_pos.z + 100.0f);
-	pVtx[1].pos = D3DXVECTOR3(m_pos.x + 100.0f, m_pos.y, m_pos.z + 100.0f);
-	pVtx[2].pos = D3DXVECTOR3(m_pos.x - 100.0f, m_pos.y, m_pos.z - 100.0f);
-	pVtx[3].pos = D3DXVECTOR3(m_pos.x + 100.0f, m_pos.y, m_pos.z - 100.0f);
-
-	m_size = D3DXVECTOR3(100.0f, 100.0f, 100.0f);
-
-	//æ³•ç·šãƒ™ã‚¯ãƒˆãƒ«ã®è¨­å®š
-	pVtx[0].nor = D3DXVECTOR3(0.0f, 1.0f, 0.0f);
-	pVtx[1].nor = D3DXVECTOR3(0.0f, 1.0f, 0.0f);
-	pVtx[2].nor = D3DXVECTOR3(0.0f, 1.0f, 0.0f);
-	pVtx[3].nor = D3DXVECTOR3(0.0f, 1.0f, 0.0f);
-
-	// æ³•ç·šã‚’æ±‚ã‚ã‚‹
-	D3DXVECTOR3 vec1, vec2, vec3, vec4;
-	vec1 = pVtx[1].pos - pVtx[0].pos;
-	vec2 = pVtx[2].pos - pVtx[0].pos;
-	vec3 = pVtx[1].pos - pVtx[3].pos;
-	vec4 = pVtx[2].pos - pVtx[3].pos;
-
-	// å¤–ç©
-	D3DXVec3Cross(&pVtx[0].nor, &vec1, &vec2);
-	D3DXVec3Cross(&pVtx[3].nor, &vec4, &vec3);
-	pVtx[1].nor = (pVtx[0].nor + pVtx[3].nor) / 2.0f;
-	pVtx[2].nor = (pVtx[0].nor + pVtx[3].nor) / 2.0f;
-
-	// æ­£è¦åŒ–
-	D3DXVec3Normalize(&pVtx[0].nor, &pVtx[0].nor);
-	D3DXVec3Normalize(&pVtx[3].nor, &pVtx[3].nor);
-
-	//é ‚ç‚¹ã‚«ãƒ©ãƒ¼ã®è¨­å®š
-	pVtx[0].col = m_col;
-		pVtx[1].col = m_col;
-		pVtx[2].col = m_col;
-		pVtx[3].col = m_col;
-
-	//ãƒ†ã‚¯ã‚¹ãƒãƒ£åº§æ¨™ã®è¨­å®š
-	pVtx[0].tex = D3DXVECTOR2(0.0f, 0.0f);
-	pVtx[1].tex = D3DXVECTOR2(1.0f, 0.0f);
-	pVtx[2].tex = D3DXVECTOR2(0.0f, 1.0f);
-	pVtx[3].tex = D3DXVECTOR2(1.0f, 1.0f);
-
-	//é ‚ç‚¹ãƒãƒƒãƒ•ã‚¡ã‚’ã‚¢ãƒ³ãƒ­ãƒƒã‚¯ã™ã‚‹
-	m_pVtxBuff->Unlock();
-
-	return S_OK;
+	return S_FALSE;
 }
 
 //==================================================================================
-// åˆæœŸåŒ–å‡¦ç† (åºŠç”¨)
+// ‰Šú‰»ˆ—
 //==================================================================================
 HRESULT CObject3D::Init(D3DXVECTOR3 pos, D3DXVECTOR3 size)
 {
-	// ãƒ‡ãƒã‚¤ã‚¹ã®å–å¾—
-	CManager *pManager = CManager::GetManager();
-	CRenderer *pRenderer = pManager->GetRenderer();
-	LPDIRECT3DDEVICE9 pDevice = pRenderer->GetDevice();
-
-	//ãƒ†ã‚¯ã‚¹ãƒãƒ£ã®èª­ã¿è¾¼ã¿
-	D3DXCreateTextureFromFile(pDevice, "data\\TEXTURE\\field002.jpg", &m_pTexture);
-
-	//é ‚ç‚¹ãƒãƒƒãƒ•ã‚¡ã®ç”Ÿæˆ
-	pDevice->CreateVertexBuffer(sizeof(VERTEX_3D) * 4,
-		D3DUSAGE_WRITEONLY,
-		FVF_VERTEX_3D,
-		D3DPOOL_MANAGED,
-		&m_pVtxBuff,
-		NULL);
-
-	VERTEX_3D *pVtx;	//é ‚ç‚¹æƒ…å ±ã¸ã®ãƒã‚¤ãƒ³ã‚¿
-
-	//é ‚ç‚¹æƒ…å ±ã‚’ãƒ­ãƒƒã‚¯ã—ã€é ‚ç‚¹æƒ…å ±ã¸ã®ãƒã‚¤ãƒ³ã‚¿ã‚’å–å¾—
-	m_pVtxBuff->Lock(0, 0, (void **)&pVtx, 0);
-
-	// ä½ç½®ã®è¨­å®š
-	m_pos = pos;
-
-	// å¯¾è§’ç·šã€è§’åº¦ã®è¨­å®š
-	m_size = size;
-	m_fLength = sqrtf(size.x * size.x + size.z * size.z) * 0.5f;	// å¯¾è§’ç·šã®é•·ã•
-	m_fAngle = (float)atan2(size.x, size.z);						// å¯¾è§’ç·šã®è§’åº¦
-
-	// é ‚ç‚¹åº§æ¨™ã®è¨­å®š
-	pVtx[0].pos.x = sinf(m_rot.y + m_fAngle + D3DX_PI) * m_fLength;
-	pVtx[0].pos.y = 0.0f;
-	pVtx[0].pos.z = cosf(m_rot.y + m_fAngle + D3DX_PI) * m_fLength;
-
-	pVtx[1].pos.x = sinf(m_rot.y - m_fAngle) * m_fLength;
-	pVtx[1].pos.y = m_size.y;
-	pVtx[1].pos.z = cosf(m_rot.y - m_fAngle) * m_fLength;
-
-	pVtx[2].pos.x = sinf(m_rot.y + D3DX_PI - m_fAngle) * m_fLength;
-	pVtx[2].pos.y = 0.0f;
-	pVtx[2].pos.z = cosf(m_rot.y + D3DX_PI - m_fAngle) * m_fLength;
-
-	pVtx[3].pos.x = sinf(m_rot.y + m_fAngle) * m_fLength;
-	pVtx[3].pos.y = m_size.y;
-	pVtx[3].pos.z = cosf(m_rot.y + m_fAngle) * m_fLength;
-
-	//æ³•ç·šãƒ™ã‚¯ãƒˆãƒ«ã®è¨­å®š
-	pVtx[0].nor = D3DXVECTOR3(0.0f, 1.0f, 0.0f);
-	pVtx[1].nor = D3DXVECTOR3(0.0f, 1.0f, 0.0f);
-	pVtx[2].nor = D3DXVECTOR3(0.0f, 1.0f, 0.0f);
-	pVtx[3].nor = D3DXVECTOR3(0.0f, 1.0f, 0.0f);
-
-	// æ³•ç·šã‚’æ±‚ã‚ã‚‹
-	D3DXVECTOR3 vec1, vec2, vec3, vec4;
-	vec1 = pVtx[1].pos - pVtx[0].pos;
-	vec2 = pVtx[2].pos - pVtx[0].pos;
-	vec3 = pVtx[1].pos - pVtx[3].pos;
-	vec4 = pVtx[2].pos - pVtx[3].pos;
-
-	// å¤–ç©
-	D3DXVec3Cross(&pVtx[0].nor, &vec1, &vec2);
-	D3DXVec3Cross(&pVtx[3].nor, &vec4, &vec3);
-	pVtx[1].nor = (pVtx[0].nor + pVtx[3].nor) / 2.0f;
-	pVtx[2].nor = (pVtx[0].nor + pVtx[3].nor) / 2.0f;
-
-	// æ­£è¦åŒ–
-	D3DXVec3Normalize(&pVtx[0].nor, &pVtx[0].nor);
-	D3DXVec3Normalize(&pVtx[3].nor, &pVtx[3].nor);
-
-	//é ‚ç‚¹ã‚«ãƒ©ãƒ¼ã®è¨­å®š
-	pVtx[0].col = m_col;
-	pVtx[1].col = m_col;
-	pVtx[2].col = m_col;
-	pVtx[3].col = m_col;
-
-	//ãƒ†ã‚¯ã‚¹ãƒãƒ£åº§æ¨™ã®è¨­å®š
-	pVtx[0].tex = D3DXVECTOR2(0.0f, 0.0f);
-	pVtx[1].tex = D3DXVECTOR2(0.0f, m_fLength / 100.0f);
-	pVtx[2].tex = D3DXVECTOR2(m_fLength / 100.0f, 0.0f);
-	pVtx[3].tex = D3DXVECTOR2(m_fLength / 100.0f, m_fLength / 100.0f);
-
-	//é ‚ç‚¹ãƒãƒƒãƒ•ã‚¡ã‚’ã‚¢ãƒ³ãƒ­ãƒƒã‚¯ã™ã‚‹
-	m_pVtxBuff->Unlock();
-
-	return S_OK;
-}
-
-//==================================================================================
-// åˆæœŸåŒ–å‡¦ç†( åºŠç”¨ / ãƒ†ã‚¯ã‚¹ãƒãƒ£æŒ‡å®š )
-//==================================================================================
-HRESULT CObject3D::Init(D3DXVECTOR3 pos, D3DXVECTOR3 size, LPDIRECT3DTEXTURE9 pTexture,float fTexSplit)
-{
-	// ãƒ‡ãƒã‚¤ã‚¹ã®å–å¾—
+	// ƒfƒoƒCƒX‚ÌŽæ“¾
 	CManager* pManager = CManager::GetManager();
 	CRenderer* pRenderer = pManager->GetRenderer();
 	LPDIRECT3DDEVICE9 pDevice = pRenderer->GetDevice();
 
-	//ãƒ†ã‚¯ã‚¹ãƒãƒ£ã®èª­ã¿è¾¼ã¿
-	m_pTexture = pTexture;
+	//ƒeƒNƒXƒ`ƒƒ‚Í–³‚µ
+	m_pTexture = NULL;
 
-	//é ‚ç‚¹ãƒãƒƒãƒ•ã‚¡ã®ç”Ÿæˆ
+	//’¸“_ƒoƒbƒtƒ@‚Ì¶¬
 	pDevice->CreateVertexBuffer(sizeof(VERTEX_3D) * 4,
 		D3DUSAGE_WRITEONLY,
 		FVF_VERTEX_3D,
@@ -247,27 +111,20 @@ HRESULT CObject3D::Init(D3DXVECTOR3 pos, D3DXVECTOR3 size, LPDIRECT3DTEXTURE9 pT
 		&m_pVtxBuff,
 		NULL);
 
-	VERTEX_3D* pVtx;	//é ‚ç‚¹æƒ…å ±ã¸ã®ãƒã‚¤ãƒ³ã‚¿
+	VERTEX_3D* pVtx;	//’¸“_î•ñ‚Ö‚Ìƒ|ƒCƒ“ƒ^
 
-	//é ‚ç‚¹æƒ…å ±ã‚’ãƒ­ãƒƒã‚¯ã—ã€é ‚ç‚¹æƒ…å ±ã¸ã®ãƒã‚¤ãƒ³ã‚¿ã‚’å–å¾—
+	//’¸“_î•ñ‚ðƒƒbƒN‚µA’¸“_î•ñ‚Ö‚Ìƒ|ƒCƒ“ƒ^‚ðŽæ“¾
 	m_pVtxBuff->Lock(0, 0, (void**)&pVtx, 0);
 
-	// ä½ç½®ã®è¨­å®š
+	// ˆÊ’u‚ÌÝ’è
 	m_pos = pos;
 
-	// å¯¾è§’ç·šã€è§’åº¦ã®è¨­å®š
+	// ‘ÎŠpüAŠp“x‚ÌÝ’è
 	m_size = size;
-	m_fLength = sqrtf(size.x * size.x + size.z * size.z) * 0.5f;	// å¯¾è§’ç·šã®é•·ã•
-	m_fAngle = (float)atan2(size.x, size.z);						// å¯¾è§’ç·šã®è§’åº¦
+	m_fLength = sqrtf(size.x * size.x + size.z * size.z) * 0.5f;	// ‘ÎŠpü‚Ì’·‚³
+	m_fAngle = (float)atan2(size.x, size.z);						// ‘ÎŠpü‚ÌŠp“x
 
-	// åˆ†å‰²æ•°ãŒï¼‘
-	if (fTexSplit == 1.0f)
-	{
-		fTexSplit = m_fLength;
-	}
-
-
-	// é ‚ç‚¹åº§æ¨™ã®è¨­å®š
+	// ’¸“_À•W‚ÌÝ’è
 	pVtx[1].pos.x = sinf(m_rot.y - m_fAngle + D3DX_PI) * m_fLength;
 	pVtx[1].pos.y = 0.0f;
 	pVtx[1].pos.z = cosf(m_rot.y - m_fAngle + D3DX_PI) * m_fLength;
@@ -284,61 +141,63 @@ HRESULT CObject3D::Init(D3DXVECTOR3 pos, D3DXVECTOR3 size, LPDIRECT3DTEXTURE9 pT
 	pVtx[3].pos.y = 0.0f;
 	pVtx[3].pos.z = cosf(m_rot.y + m_fAngle + D3DX_PI) * m_fLength;
 
-	//æ³•ç·šãƒ™ã‚¯ãƒˆãƒ«ã®è¨­å®š
+	m_size = D3DXVECTOR3(100.0f, 100.0f, 100.0f);
+
+	//–@üƒxƒNƒgƒ‹‚ÌÝ’è
 	pVtx[0].nor = D3DXVECTOR3(0.0f, 1.0f, 0.0f);
 	pVtx[1].nor = D3DXVECTOR3(0.0f, 1.0f, 0.0f);
 	pVtx[2].nor = D3DXVECTOR3(0.0f, 1.0f, 0.0f);
 	pVtx[3].nor = D3DXVECTOR3(0.0f, 1.0f, 0.0f);
 
-	// æ³•ç·šã‚’æ±‚ã‚ã‚‹
+	// –@ü‚ð‹‚ß‚é
 	D3DXVECTOR3 vec1, vec2, vec3, vec4;
 	vec1 = pVtx[1].pos - pVtx[0].pos;
 	vec2 = pVtx[2].pos - pVtx[0].pos;
 	vec3 = pVtx[1].pos - pVtx[3].pos;
 	vec4 = pVtx[2].pos - pVtx[3].pos;
 
-	// å¤–ç©
+	// ŠOÏ
 	D3DXVec3Cross(&pVtx[0].nor, &vec1, &vec2);
 	D3DXVec3Cross(&pVtx[3].nor, &vec4, &vec3);
 	pVtx[1].nor = (pVtx[0].nor + pVtx[3].nor) / 2.0f;
 	pVtx[2].nor = (pVtx[0].nor + pVtx[3].nor) / 2.0f;
 
-	// æ­£è¦åŒ–
+	// ³‹K‰»
 	D3DXVec3Normalize(&pVtx[0].nor, &pVtx[0].nor);
 	D3DXVec3Normalize(&pVtx[3].nor, &pVtx[3].nor);
 
-	//é ‚ç‚¹ã‚«ãƒ©ãƒ¼ã®è¨­å®š
+	//’¸“_ƒJƒ‰[‚ÌÝ’è
 	pVtx[0].col = m_col;
 	pVtx[1].col = m_col;
 	pVtx[2].col = m_col;
 	pVtx[3].col = m_col;
 
-	//ãƒ†ã‚¯ã‚¹ãƒãƒ£åº§æ¨™ã®è¨­å®š
+	//ƒeƒNƒXƒ`ƒƒÀ•W‚ÌÝ’è
 	pVtx[0].tex = D3DXVECTOR2(0.0f, 0.0f);
-	pVtx[1].tex = D3DXVECTOR2(0.0f, m_fLength / fTexSplit);
-	pVtx[2].tex = D3DXVECTOR2(m_fLength / fTexSplit, 0.0f);
-	pVtx[3].tex = D3DXVECTOR2(m_fLength / fTexSplit, m_fLength / fTexSplit);
+	pVtx[1].tex = D3DXVECTOR2(1.0f, 0.0f);
+	pVtx[2].tex = D3DXVECTOR2(0.0f, 1.0f);
+	pVtx[3].tex = D3DXVECTOR2(1.0f, 1.0f);
 
-	//é ‚ç‚¹ãƒãƒƒãƒ•ã‚¡ã‚’ã‚¢ãƒ³ãƒ­ãƒƒã‚¯ã™ã‚‹
+	//’¸“_ƒoƒbƒtƒ@‚ðƒAƒ“ƒƒbƒN‚·‚é
 	m_pVtxBuff->Unlock();
 
 	return S_OK;
 }
 
 //==================================================================================
-// åˆæœŸåŒ–å‡¦ç† ( å£ç”¨ / ãƒ†ã‚¯ã‚¹ãƒãƒ£æŒ‡å®š )
+// ‰Šú‰»ˆ—( °—p / ƒeƒNƒXƒ`ƒƒŽw’è )
 //==================================================================================
-HRESULT CObject3D::InitWall(D3DXVECTOR3 pos, D3DXVECTOR3 rot, D3DXVECTOR3 size, LPDIRECT3DTEXTURE9 pTexture)
+HRESULT CObject3D::Init(D3DXVECTOR3 pos, D3DXVECTOR3 size, LPDIRECT3DTEXTURE9 pTexture,float fTexSplit)
 {
-	// ãƒ‡ãƒã‚¤ã‚¹ã®å–å¾—
-	CManager *pManager = CManager::GetManager();
-	CRenderer *pRenderer = pManager->GetRenderer();
+	// ƒfƒoƒCƒX‚ÌŽæ“¾
+	CManager* pManager = CManager::GetManager();
+	CRenderer* pRenderer = pManager->GetRenderer();
 	LPDIRECT3DDEVICE9 pDevice = pRenderer->GetDevice();
 
-	// ãƒ†ã‚¯ã‚¹ãƒãƒ£èª­ã¿è¾¼ã¿
+	//ƒeƒNƒXƒ`ƒƒ‚Ì“Ç‚Ýž‚Ý
 	m_pTexture = pTexture;
 
-	//é ‚ç‚¹ãƒãƒƒãƒ•ã‚¡ã®ç”Ÿæˆ
+	//’¸“_ƒoƒbƒtƒ@‚Ì¶¬
 	pDevice->CreateVertexBuffer(sizeof(VERTEX_3D) * 4,
 		D3DUSAGE_WRITEONLY,
 		FVF_VERTEX_3D,
@@ -346,21 +205,120 @@ HRESULT CObject3D::InitWall(D3DXVECTOR3 pos, D3DXVECTOR3 rot, D3DXVECTOR3 size, 
 		&m_pVtxBuff,
 		NULL);
 
-	VERTEX_3D *pVtx;	//é ‚ç‚¹æƒ…å ±ã¸ã®ãƒã‚¤ãƒ³ã‚¿
+	VERTEX_3D* pVtx;	//’¸“_î•ñ‚Ö‚Ìƒ|ƒCƒ“ƒ^
 
-	//é ‚ç‚¹æƒ…å ±ã‚’ãƒ­ãƒƒã‚¯ã—ã€é ‚ç‚¹æƒ…å ±ã¸ã®ãƒã‚¤ãƒ³ã‚¿ã‚’å–å¾—
-	m_pVtxBuff->Lock(0, 0, (void **)&pVtx, 0);
+	//’¸“_î•ñ‚ðƒƒbƒN‚µA’¸“_î•ñ‚Ö‚Ìƒ|ƒCƒ“ƒ^‚ðŽæ“¾
+	m_pVtxBuff->Lock(0, 0, (void**)&pVtx, 0);
 
-	// ä½ç½®ã®è¨­å®š
+	// ˆÊ’u‚ÌÝ’è
 	m_pos = pos;
 
-	// å¯¾è§’ç·šã€è§’åº¦ã®è¨­å®š
+	// ‘ÎŠpüAŠp“x‚ÌÝ’è
+	m_size = size;
+	m_fLength = sqrtf(size.x * size.x + size.z * size.z) * 0.5f;	// ‘ÎŠpü‚Ì’·‚³
+	m_fAngle = (float)atan2(size.x, size.z);						// ‘ÎŠpü‚ÌŠp“x
+
+	// •ªŠ„”‚ª‚P
+	if (fTexSplit == 1.0f)
+	{
+		fTexSplit = m_fLength;
+	}
+
+
+	// ’¸“_À•W‚ÌÝ’è
+	pVtx[1].pos.x = sinf(m_rot.y - m_fAngle + D3DX_PI) * m_fLength;
+	pVtx[1].pos.y = 0.0f;
+	pVtx[1].pos.z = cosf(m_rot.y - m_fAngle + D3DX_PI) * m_fLength;
+
+	pVtx[0].pos.x = sinf(m_rot.y + m_fAngle) * m_fLength;
+	pVtx[0].pos.y = m_size.y;
+	pVtx[0].pos.z = cosf(m_rot.y + m_fAngle) * m_fLength;
+
+	pVtx[2].pos.x = sinf(m_rot.y - m_fAngle) * m_fLength;
+	pVtx[2].pos.y = m_size.y;
+	pVtx[2].pos.z = cosf(m_rot.y - m_fAngle) * m_fLength;
+
+	pVtx[3].pos.x = sinf(m_rot.y + m_fAngle + D3DX_PI) * m_fLength;
+	pVtx[3].pos.y = 0.0f;
+	pVtx[3].pos.z = cosf(m_rot.y + m_fAngle + D3DX_PI) * m_fLength;
+
+	//–@üƒxƒNƒgƒ‹‚ÌÝ’è
+	pVtx[0].nor = D3DXVECTOR3(0.0f, 1.0f, 0.0f);
+	pVtx[1].nor = D3DXVECTOR3(0.0f, 1.0f, 0.0f);
+	pVtx[2].nor = D3DXVECTOR3(0.0f, 1.0f, 0.0f);
+	pVtx[3].nor = D3DXVECTOR3(0.0f, 1.0f, 0.0f);
+
+	// –@ü‚ð‹‚ß‚é
+	D3DXVECTOR3 vec1, vec2, vec3, vec4;
+	vec1 = pVtx[1].pos - pVtx[0].pos;
+	vec2 = pVtx[2].pos - pVtx[0].pos;
+	vec3 = pVtx[1].pos - pVtx[3].pos;
+	vec4 = pVtx[2].pos - pVtx[3].pos;
+
+	// ŠOÏ
+	D3DXVec3Cross(&pVtx[0].nor, &vec1, &vec2);
+	D3DXVec3Cross(&pVtx[3].nor, &vec4, &vec3);
+	pVtx[1].nor = (pVtx[0].nor + pVtx[3].nor) / 2.0f;
+	pVtx[2].nor = (pVtx[0].nor + pVtx[3].nor) / 2.0f;
+
+	// ³‹K‰»
+	D3DXVec3Normalize(&pVtx[0].nor, &pVtx[0].nor);
+	D3DXVec3Normalize(&pVtx[3].nor, &pVtx[3].nor);
+
+	//’¸“_ƒJƒ‰[‚ÌÝ’è
+	pVtx[0].col = m_col;
+	pVtx[1].col = m_col;
+	pVtx[2].col = m_col;
+	pVtx[3].col = m_col;
+
+	//ƒeƒNƒXƒ`ƒƒÀ•W‚ÌÝ’è
+	pVtx[0].tex = D3DXVECTOR2(0.0f, 0.0f);
+	pVtx[1].tex = D3DXVECTOR2(0.0f, m_fLength / fTexSplit);
+	pVtx[2].tex = D3DXVECTOR2(m_fLength / fTexSplit, 0.0f);
+	pVtx[3].tex = D3DXVECTOR2(m_fLength / fTexSplit, m_fLength / fTexSplit);
+
+	//’¸“_ƒoƒbƒtƒ@‚ðƒAƒ“ƒƒbƒN‚·‚é
+	m_pVtxBuff->Unlock();
+
+	return S_OK;
+}
+
+//==================================================================================
+// ‰Šú‰»ˆ— ( •Ç—p / ƒeƒNƒXƒ`ƒƒŽw’è )
+//==================================================================================
+HRESULT CObject3D::InitWall(D3DXVECTOR3 pos, D3DXVECTOR3 rot, D3DXVECTOR3 size, LPDIRECT3DTEXTURE9 pTexture)
+{
+	// ƒfƒoƒCƒX‚ÌŽæ“¾
+	CManager *pManager = CManager::GetManager();
+	CRenderer *pRenderer = pManager->GetRenderer();
+	LPDIRECT3DDEVICE9 pDevice = pRenderer->GetDevice();
+
+	// ƒeƒNƒXƒ`ƒƒ“Ç‚Ýž‚Ý
+	m_pTexture = pTexture;
+
+	//’¸“_ƒoƒbƒtƒ@‚Ì¶¬
+	pDevice->CreateVertexBuffer(sizeof(VERTEX_3D) * 4,
+		D3DUSAGE_WRITEONLY,
+		FVF_VERTEX_3D,
+		D3DPOOL_MANAGED,
+		&m_pVtxBuff,
+		NULL);
+
+	VERTEX_3D *pVtx;	//’¸“_î•ñ‚Ö‚Ìƒ|ƒCƒ“ƒ^
+
+	//’¸“_î•ñ‚ðƒƒbƒN‚µA’¸“_î•ñ‚Ö‚Ìƒ|ƒCƒ“ƒ^‚ðŽæ“¾
+	m_pVtxBuff->Lock(0, 0, (void **)&pVtx, 0);
+
+	// ˆÊ’u‚ÌÝ’è
+	m_pos = pos;
+
+	// ‘ÎŠpüAŠp“x‚ÌÝ’è
 	m_rot = rot;
 	m_size = size;
-	m_fLength = sqrtf(size.x * size.x + size.y * size.y) * 0.5f;	// å¯¾è§’ç·šã®é•·ã•
-	m_fAngle = (float)atan2(size.x, size.y);						// å¯¾è§’ç·šã®è§’åº¦
+	m_fLength = sqrtf(size.x * size.x + size.y * size.y) * 0.5f;	// ‘ÎŠpü‚Ì’·‚³
+	m_fAngle = (float)atan2(size.x, size.y);						// ‘ÎŠpü‚ÌŠp“x
 
-	// é ‚ç‚¹åº§æ¨™ã®è¨­å®š
+	// ’¸“_À•W‚ÌÝ’è
 	pVtx[3].pos.x = sinf(m_rot.x + m_fAngle + D3DX_PI) * m_fLength;
 	pVtx[3].pos.y = cosf(m_rot.x + m_fAngle + D3DX_PI) * m_fLength;
 	pVtx[3].pos.z = 0.0f;
@@ -376,44 +334,43 @@ HRESULT CObject3D::InitWall(D3DXVECTOR3 pos, D3DXVECTOR3 rot, D3DXVECTOR3 size, 
 	pVtx[0].pos.x = sinf(m_rot.x + m_fAngle) * m_fLength;
 	pVtx[0].pos.y = cosf(m_rot.x + m_fAngle) * m_fLength;
 	pVtx[0].pos.z = m_size.z;
-
-	//æ³•ç·šãƒ™ã‚¯ãƒˆãƒ«ã®è¨­å®š
+	//–@üƒxƒNƒgƒ‹‚ÌÝ’è
 	pVtx[0].nor = D3DXVECTOR3(0.0f, 1.0f, 0.0f);
 	pVtx[1].nor = D3DXVECTOR3(0.0f, 1.0f, 0.0f);
 	pVtx[2].nor = D3DXVECTOR3(0.0f, 1.0f, 0.0f);
 	pVtx[3].nor = D3DXVECTOR3(0.0f, 1.0f, 0.0f);
 
-	// æ³•ç·šã‚’æ±‚ã‚ã‚‹
+	// –@ü‚ð‹‚ß‚é
 	D3DXVECTOR3 vec1, vec2, vec3, vec4;
 	vec1 = pVtx[1].pos - pVtx[0].pos;
 	vec2 = pVtx[2].pos - pVtx[0].pos;
 	vec3 = pVtx[1].pos - pVtx[3].pos;
 	vec4 = pVtx[2].pos - pVtx[3].pos;
 
-	// å¤–ç©
+	// ŠOÏ
 	D3DXVec3Cross(&pVtx[0].nor, &vec1, &vec2);
 	D3DXVec3Cross(&pVtx[3].nor, &vec4, &vec3);
 	pVtx[1].nor = (pVtx[0].nor + pVtx[3].nor) / 2.0f;
 	pVtx[2].nor = (pVtx[0].nor + pVtx[3].nor) / 2.0f;
 
-	// æ­£è¦åŒ–
+	// ³‹K‰»
 	D3DXVec3Normalize(&pVtx[0].nor, &pVtx[0].nor);
 	D3DXVec3Normalize(&pVtx[3].nor, &pVtx[3].nor);
 
-	//é ‚ç‚¹ã‚«ãƒ©ãƒ¼ã®è¨­å®š
+	//’¸“_ƒJƒ‰[‚ÌÝ’è
 	pVtx[0].col = m_col;
 	pVtx[1].col = m_col;
 	pVtx[2].col = m_col;
 	pVtx[3].col = m_col;
 
 #ifndef WALLTEX_SPLIT
-	//ãƒ†ã‚¯ã‚¹ãƒãƒ£åº§æ¨™ã®è¨­å®š
+	//ƒeƒNƒXƒ`ƒƒÀ•W‚ÌÝ’è
 	pVtx[0].tex = D3DXVECTOR2(0.0f, 0.0f);
 	pVtx[1].tex = D3DXVECTOR2(0.0f, m_fLength / 100.0f);
 	pVtx[2].tex = D3DXVECTOR2(m_fLength / 100.0f, 0.0f);
 	pVtx[3].tex = D3DXVECTOR2(m_fLength / 100.0f, m_fLength / 100.0f);
 #else
-	//ãƒ†ã‚¯ã‚¹ãƒãƒ£åº§æ¨™ã®è¨­å®š
+	//ƒeƒNƒXƒ`ƒƒÀ•W‚ÌÝ’è
 	pVtx[0].tex = D3DXVECTOR2(0.0f, 0.0f);
 	pVtx[1].tex = D3DXVECTOR2(0.0f, 1.0f);
 	pVtx[2].tex = D3DXVECTOR2(1.0f, 0.0f);
@@ -421,37 +378,37 @@ HRESULT CObject3D::InitWall(D3DXVECTOR3 pos, D3DXVECTOR3 rot, D3DXVECTOR3 size, 
 
 #endif // !WALLTEX_SPLIT
 
-	//é ‚ç‚¹ãƒãƒƒãƒ•ã‚¡ã‚’ã‚¢ãƒ³ãƒ­ãƒƒã‚¯ã™ã‚‹
+	//’¸“_ƒoƒbƒtƒ@‚ðƒAƒ“ƒƒbƒN‚·‚é
 	m_pVtxBuff->Unlock();
 
 	return S_OK;
 }
 
 //==================================================================================
-// çµ‚äº†å‡¦ç†
+// I—¹ˆ—
 //==================================================================================
 void CObject3D::Uninit(void)
 {
-	//ãƒ†ã‚¯ã‚¹ãƒãƒ£ã®ç ´æ£„
+	//ƒeƒNƒXƒ`ƒƒ‚Ì”jŠü
 	/*if (m_pTexture != NULL)
 	{
 		m_pTexture->Release();
 		m_pTexture = NULL;
 	}*/
 
-	//é ‚ç‚¹ãƒãƒƒãƒ•ã‚¡ã®ç ´æ£„
+	//’¸“_ƒoƒbƒtƒ@‚Ì”jŠü
 	if (m_pVtxBuff != NULL)
 	{
 		m_pVtxBuff->Release();
 		m_pVtxBuff = NULL;
 	}
 
-	// ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’ç ´æ£„
+	// ƒIƒuƒWƒFƒNƒg‚ð”jŠü
 	CObject::Release();
 }
 
 //==================================================================================
-// æ›´æ–°å‡¦ç†
+// XVˆ—
 //==================================================================================
 void CObject3D::Update(void)
 {
@@ -459,43 +416,43 @@ void CObject3D::Update(void)
 }
 
 //==================================================================================
-// æç”»å‡¦ç†
+// •`‰æˆ—
 //==================================================================================
 void CObject3D::Draw(void)
 {
-	// ãƒ‡ãƒã‚¤ã‚¹ã®å–å¾—
+	// ƒfƒoƒCƒX‚ÌŽæ“¾
 	CManager* pManager = CManager::GetManager();
 	CRenderer* pRenderer = pManager->GetRenderer();
 	LPDIRECT3DDEVICE9 pDevice = pRenderer->GetDevice();
 
-	D3DXMATRIX mtxRot, mtxTrans;	//è¨ˆç®—ç”¨ãƒžãƒˆãƒªãƒƒã‚¯ã‚¹
+	D3DXMATRIX mtxRot, mtxTrans;	//ŒvŽZ—pƒ}ƒgƒŠƒbƒNƒX
 
-	//ãƒ¯ãƒ¼ãƒ«ãƒ‰ãƒžãƒˆãƒªãƒƒã‚¯ã‚¹ã®åˆæœŸåŒ–
+	//ƒ[ƒ‹ƒhƒ}ƒgƒŠƒbƒNƒX‚Ì‰Šú‰»
 	D3DXMatrixIdentity(&m_mtxWorld);
 
-	//å‘ãã‚’åæ˜ 
+	//Œü‚«‚ð”½‰f
 	D3DXMatrixRotationYawPitchRoll(&mtxRot, m_rot.y, m_rot.x, m_rot.z);
 	D3DXMatrixMultiply(&m_mtxWorld, &m_mtxWorld, &mtxRot);
 
-	//ä½ç½®ã‚’åæ˜ 
+	//ˆÊ’u‚ð”½‰f
 	D3DXMatrixTranslation(&mtxTrans, m_pos.x, m_pos.y, m_pos.z);
 	D3DXMatrixMultiply(&m_mtxWorld, &m_mtxWorld, &mtxTrans);
 
-	//ãƒ¯ãƒ¼ãƒ«ãƒ‰ãƒžãƒˆãƒªãƒƒã‚¯ã‚¹ã®è¨­å®š
+	//ƒ[ƒ‹ƒhƒ}ƒgƒŠƒbƒNƒX‚ÌÝ’è
 	pDevice->SetTransform(D3DTS_WORLD, &m_mtxWorld);
 
-	//é ‚ç‚¹ãƒãƒƒãƒ•ã‚¡ã‚’ãƒ‡ãƒ¼ã‚¿ã‚¹ãƒˆãƒªãƒ¼ãƒ ã«è¨­å®š
+	//’¸“_ƒoƒbƒtƒ@‚ðƒf[ƒ^ƒXƒgƒŠ[ƒ€‚ÉÝ’è
 	pDevice->SetStreamSource(0, m_pVtxBuff, 0, sizeof(VERTEX_3D));
 
-	//é ‚ç‚¹ãƒ•ã‚©ãƒ¼ãƒžãƒƒãƒˆã‚’è¨­å®š
+	//’¸“_ƒtƒH[ƒ}ƒbƒg‚ðÝ’è
 	pDevice->SetFVF(FVF_VERTEX_3D);
 
 	CTexture* pTex = CManager::GetManager()->GetTexture();
 
-	//ãƒ†ã‚¯ã‚¹ãƒãƒ£ã®è¨­å®š
+	//ƒeƒNƒXƒ`ƒƒ‚ÌÝ’è
 	pDevice->SetTexture(0, m_pTexture);
 
-	//ãƒãƒªã‚´ãƒ³ã®æç”»
+	//ƒ|ƒŠƒSƒ“‚Ì•`‰æ
 	pDevice->DrawPrimitive(D3DPT_TRIANGLESTRIP, 0, 2);
 
 	LPDIRECT3DTEXTURE9 pTextureMT;
@@ -505,40 +462,40 @@ void CObject3D::Draw(void)
 }
 
 //==================================================================================
-// é«˜ã•å–å¾—
+// ‚‚³Žæ“¾
 //==================================================================================
 float CObject3D::GetHeight(D3DXVECTOR3 pos)
 {
-	VERTEX_3D* pVtx;			// é ‚ç‚¹æƒ…å ±ã¸ã®ãƒã‚¤ãƒ³ã‚¿
+	VERTEX_3D* pVtx;			// ’¸“_î•ñ‚Ö‚Ìƒ|ƒCƒ“ƒ^
 	D3DXVECTOR3 aVtxPos[4];		// 
 
-	//é ‚ç‚¹æƒ…å ±ã‚’ãƒ­ãƒƒã‚¯ã—ã€é ‚ç‚¹æƒ…å ±ã¸ã®ãƒã‚¤ãƒ³ã‚¿ã‚’å–å¾—
+	//’¸“_î•ñ‚ðƒƒbƒN‚µA’¸“_î•ñ‚Ö‚Ìƒ|ƒCƒ“ƒ^‚ðŽæ“¾
 	m_pVtxBuff->Lock(0, 0, (void**)&pVtx, 0);
 
-	//--- é ‚ç‚¹ã®ä½ç½®æƒ…å ±ã‚’ç½®ãæ›ãˆ ---//
+	//--- ’¸“_‚ÌˆÊ’uî•ñ‚ð’u‚«Š·‚¦ ---//
 	for (int nCount = 0; nCount < 4; nCount++)
 	{
 		D3DXVec3TransformCoord(&aVtxPos[nCount], &pVtx[nCount].pos, &m_mtxWorld);
 	}
 
-	//é ‚ç‚¹ãƒãƒƒãƒ•ã‚¡ã‚’ã‚¢ãƒ³ãƒ­ãƒƒã‚¯ã™ã‚‹
+	//’¸“_ƒoƒbƒtƒ@‚ðƒAƒ“ƒƒbƒN‚·‚é
 	m_pVtxBuff->Unlock();
 
-	//--- ãƒãƒªã‚´ãƒ³ã®ä¸Šã«posãŒã‚ã‚‹ã‹åˆ¤å®š ---//
+	//--- ƒ|ƒŠƒSƒ“‚Ìã‚Épos‚ª‚ ‚é‚©”»’è ---//
 	if (InsideTriangle(pos, &aVtxPos[0],true))
-	{// ä¸‰è§’å½¢ã®å†…å´ã«ã„ã‚‹
+	{// ŽOŠpŒ`‚Ì“à‘¤‚É‚¢‚é
 		D3DXVECTOR3 vec1, vec2, nor;
 		vec1 = aVtxPos[1] - aVtxPos[0];
 		vec2 = aVtxPos[2] - aVtxPos[0];
-		float fHeight = 0.0f;			// ç«‹ã£ã¦ã„ã‚‹é«˜ã•
+		float fHeight = 0.0f;			// —§‚Á‚Ä‚¢‚é‚‚³
 
-		// ï¼’ã¤ã®ãƒ™ã‚¯ãƒˆãƒ«ã‹ã‚‰æ³•ç·šã‚’æ±‚ã‚ã‚‹
+		// ‚Q‚Â‚ÌƒxƒNƒgƒ‹‚©‚ç–@ü‚ð‹‚ß‚é
 		D3DXVec3Cross(&nor, &vec1, &vec2);
 
-		// æ³•ç·šã‚’æ­£è¦åŒ–ã™ã‚‹
+		// –@ü‚ð³‹K‰»‚·‚é
 		D3DXVec3Normalize(&nor, &nor);
 
-		// é«˜ã•ã‚’æ±‚ã‚ã‚‹
+		// ‚‚³‚ð‹‚ß‚é
 		if (nor.y != 0.0f)
 		{
 			fHeight = (-((pos.x - aVtxPos[0].x) * nor.x) +
@@ -549,21 +506,21 @@ float CObject3D::GetHeight(D3DXVECTOR3 pos)
 		return fHeight;
 	}
 
-	//--- åå¯¾ã®ä¸‰è§’å½¢ã‚‚ãƒ†ã‚¹ãƒˆ ---//
+	//--- ”½‘Î‚ÌŽOŠpŒ`‚àƒeƒXƒg ---//
 	if (InsideTriangle(pos, &aVtxPos[1],false))
-	{// ä¸‰è§’å½¢ã®å†…å´ã«ã„ã‚‹
+	{// ŽOŠpŒ`‚Ì“à‘¤‚É‚¢‚é
 		D3DXVECTOR3 vec1, vec2, nor;
 		vec1 = aVtxPos[2] - aVtxPos[3];
 		vec2 = aVtxPos[1] - aVtxPos[3];
-		float fHeight = 0.0f;			// ç«‹ã£ã¦ã„ã‚‹é«˜ã•
+		float fHeight = 0.0f;			// —§‚Á‚Ä‚¢‚é‚‚³
 
-		// ï¼’ã¤ã®ãƒ™ã‚¯ãƒˆãƒ«ã‹ã‚‰æ³•ç·šã‚’æ±‚ã‚ã‚‹
+		// ‚Q‚Â‚ÌƒxƒNƒgƒ‹‚©‚ç–@ü‚ð‹‚ß‚é
 		D3DXVec3Cross(&nor, &vec2, &vec1);
 
-		// æ³•ç·šã‚’æ­£è¦åŒ–ã™ã‚‹
+		// –@ü‚ð³‹K‰»‚·‚é
 		D3DXVec3Normalize(&nor, &nor);
 
-		// é«˜ã•ã‚’æ±‚ã‚ã‚‹
+		// ‚‚³‚ð‹‚ß‚é
 		if (nor.y != 0.0f)
 		{
 			fHeight = (-((pos.x - aVtxPos[3].x) * nor.x) +

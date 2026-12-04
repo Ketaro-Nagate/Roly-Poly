@@ -52,6 +52,7 @@ public:
 
 	static void CheckDead(void);
 	void ReleaseDead(void);
+	bool IsDead(void) const { return m_bDeath; }
 
 	void SetType(TYPE type) { m_type = type; }
 	TYPE GetType(void) { return m_type; }
@@ -73,5 +74,4 @@ private:
 	int m_nPriority;				// —Dæ‡ˆÊ‚ÌˆÊ’u
 
 };
-
 #endif // !_OBJECT_H_
