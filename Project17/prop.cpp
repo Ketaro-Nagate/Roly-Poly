@@ -884,24 +884,44 @@ bool CProp::DebugPlacement(CPlayer* pPlayer)
         m_pPlacementPreview->SetAlpha(0.45f);
     }
 
-    //--- WASDで水平移動、Spaceで上昇、左Ctrlで下降 ---//
-    const D3DXVECTOR3 CamRot;
     const float moveSpeed = 5.0f;
+    const float moveStep = 5.0f;
+    const bool snapMove = pKey->GetPress(DIK_TAB);
+    const bool moveForward = snapMove ? pKey->GetTrigger(DIK_W) : pKey->GetPress(DIK_W);
+    const bool moveBackward = snapMove ? pKey->GetTrigger(DIK_S) : pKey->GetPress(DIK_S);
+    const bool moveLeft = snapMove ? pKey->GetTrigger(DIK_A) : pKey->GetPress(DIK_A);
+    const bool moveRight = snapMove ? pKey->GetTrigger(DIK_D) : pKey->GetPress(DIK_D);
+    const bool moveUp = snapMove ? pKey->GetTrigger(DIK_SPACE) : pKey->GetPress(DIK_SPACE);
+    const bool moveDown = snapMove ? pKey->GetTrigger(DIK_LCONTROL) : pKey->GetPress(DIK_LCONTROL);
 
-    if (pKey->GetPress(DIK_W)) m_PlacementPos.z += moveSpeed;
-    if (pKey->GetPress(DIK_S)) m_PlacementPos.z -= moveSpeed;
-    if (pKey->GetPress(DIK_A)) m_PlacementPos.x -= moveSpeed;
-    if (pKey->GetPress(DIK_D)) m_PlacementPos.x += moveSpeed;
-    if (pKey->GetPress(DIK_SPACE)) m_PlacementPos.y += moveSpeed;
-    if (pKey->GetPress(DIK_LCONTROL)) m_PlacementPos.y -= moveSpeed;
+    // Tab中は各軸を移動方向の次の5.0刻みへ進め、通常時は押している間だけ連続移動する。
+    const auto moveAxis = [snapMove, moveSpeed, moveStep](float& position, int direction)
+    {
+        // 反対方向の入力が同時に押された軸は移動させない。
+        if (direction == 0) return;
 
-    //--- Q/EでモデルをY軸回転させる ---//
-    // Shiftを押している間は、キー入力ごとに45度刻みで回転させる。
-    const bool snapRotation = pKey->GetPress(DIK_LSHIFT) || pKey->GetPress(DIK_RSHIFT);
+        // Tab中は押した方向にある次の5.0刻みへ位置を揃える。
+        if (snapMove)
+        {
+            const float stepIndex = position / moveStep;
+            position = (direction > 0 ? floorf(stepIndex) + 1.0f : ceilf(stepIndex) - 1.0f) * moveStep;
+        }
+        // Tabを押していない間は従来どおり毎フレーム移動する。
+        else
+        {
+            position += moveSpeed * direction;
+        }
+    };
+
+    moveAxis(m_PlacementPos.x, static_cast<int>(moveRight) - static_cast<int>(moveLeft));
+    moveAxis(m_PlacementPos.y, static_cast<int>(moveUp) - static_cast<int>(moveDown));
+    moveAxis(m_PlacementPos.z, static_cast<int>(moveForward) - static_cast<int>(moveBackward));
+
+    const bool snapRotation = pKey->GetPress(DIK_TAB);
     const bool rotateLeft = snapRotation ? pKey->GetTrigger(DIK_Q) : pKey->GetPress(DIK_Q);
     const bool rotateRight = snapRotation ? pKey->GetTrigger(DIK_E) : pKey->GetPress(DIK_E);
 
-    // Shiftを押していないときは、Q/Eの連続回転を維持する。
+    // Tabを押していないときは、Q/Eの連続回転を維持する。
     if (!snapRotation)
     {
         const float rotationSpeed = 0.02f;
@@ -911,7 +931,7 @@ bool CProp::DebugPlacement(CPlayer* pPlayer)
         // Eが押されている間だけ、右方向へ少しずつ回転させる。
         if (rotateRight) m_PlacementRot.y += rotationSpeed;
     }
-    // Shift中は押した方向の次の45度位置へスナップさせる。
+    // Tab中は押した方向の次の45度位置へスナップさせる。
     else
     {
         const int rotationDirection = (rotateRight ? 1 : 0) - (rotateLeft ? 1 : 0);

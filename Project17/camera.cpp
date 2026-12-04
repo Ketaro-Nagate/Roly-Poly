@@ -28,7 +28,7 @@
 //#undef POSV_FROM_PLAYER
 
 #define MAX_CAMERA (1)						// カメラの最大数
-#define CAM_OFSET (10.0f)					// 注視点と対象物の差
+#define CAM_OFSET (1000.0f)					// 注視点と対象物の差
 #define CAM_MOVE_SPEED (4.0f)				// カメラの移動速度
 #define CAM_FOLLOW_SPEED (0.4f)				// カメラ追従の減速係数	
 #define POSR_Y			(50.0f)				// プレイヤーより少し上に
@@ -388,9 +388,9 @@ void CCamera::PropSetting(CProp* pProp)
 
 	// 注視点に視点を追わせる
 	D3DXVECTOR3* prepos = pProp->GetPreviewPos();
-	m_posV.x = prepos->x - sinf(m_rot.y) * 1000.0f;
-	m_posV.z = prepos->z - cosf(m_rot.y) * 1000.0f;
-	m_posV.y = prepos->y + sinf(m_rot.x) * 500.0f;
+	m_posV.x = prepos->x - sinf(m_rot.y) * m_fofset;
+	m_posV.z = prepos->z - cosf(m_rot.y) * m_fofset;
+	m_posV.y = prepos->y + sinf(m_rot.x) * m_fofset * 0.5f;
 
 	CInputKeyboard* pKey = CManager::GetManager()->GetInputKeyboard();
 
@@ -413,5 +413,15 @@ void CCamera::PropSetting(CProp* pProp)
 	if (pKey->GetPress(DIK_DOWN) && m_rot.x > -1.5f)
 	{
 		m_rot.x -= 0.1f;
+	}
+
+	if (pKey->GetPress(DIK_LSHIFT))
+	{
+		m_fofset += 10.0f;
+	}
+
+	if (pKey->GetPress(DIK_RSHIFT))
+	{
+		m_fofset -= 10.0f;
 	}
 }
