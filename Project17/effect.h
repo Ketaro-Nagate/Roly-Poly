@@ -4,6 +4,8 @@
 //  Author : NAGATE
 //
 //==================================================================================
+#ifndef _EFFECT_H_
+#define _EFFECT_H_
 //**********************************************************************************
 // インクルードファイル
 //**********************************************************************************
@@ -27,6 +29,7 @@ public:
 	void Draw(void);
 
 	bool GetDead(void) { return m_bDead; }
+	D3DXVECTOR3* GetMove(void) { return &m_move; }
 
 private:
 	D3DXVECTOR3 m_move;			// 移動量
@@ -34,3 +37,5 @@ private:
 	bool m_bDead;				// 死亡フラグ
 
 };
+
+#endif // !_EFFECT_H_

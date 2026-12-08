@@ -4,6 +4,12 @@
 // Author : Nagate
 //
 //==================================================================================
+#ifndef _PROP_H_
+#define _PROP_H_
+
+//**********************************************************************************
+// インクルードファイル
+//**********************************************************************************
 #include "main.h"
 #include "object.h"
 #include "objectX.h"
@@ -35,9 +41,10 @@ class CObject3D_Hit;
 class CProp
 {
 public:
+	// 読み込んだモデルの定義情報
 	struct PROP_MODEL_INFO
 	{
-		enum MODEL_TYPE { MODEL_UNKNOWN, MODEL_BALL, MODEL_CUBE };
+		enum MODEL_TYPE { MODEL_UNKNOWN, MODEL_BALL, MODEL_CUBE };	// 種別(不明・球・箱)
 		int index;                 // 読み込み順のモデル番号
 		std::string path;          // モデルファイルのパス
 		D3DXVECTOR2 size;          // 球の半径、またはキューブの横幅と縦幅
@@ -51,6 +58,7 @@ public:
 	void LoadProp(std::istream& readfile);
 	void WriteSetData(void);
 	bool DebugPlacement(CPlayer* pPlayer); // デバッグ用のモデル配置を更新
+	void UpdateOcclusion(const D3DXVECTOR3& eye, const D3DXVECTOR3& target); // 視点と対象の間にあるモデルを半透明にする
 
 	int GetCreateModel(void) { return m_nCntModel; }
 	void AddDeath(void) { m_nCountDeath++; }
@@ -61,13 +69,15 @@ public:
 	D3DXVECTOR3* GetPreviewPos(void) { return &m_PlacementPos; }
 
 private:
-	void ReleasePlacementPreview(void);
-	bool CreatePlacementPreview(void);
-	void ReleaseDeletePreview(void);
-	void RestoreDeleteHighlights(void);
-	bool UpdateDeleteMode(CPlayer* pPlayer, CInputKeyboard* pKey);
-	bool IsInsideDeleteArea(const D3DXVECTOR3& modelPos, float halfWidth, float halfDepth) const;
-	bool CreateModelByIndex(int modelIndex, D3DXVECTOR3 pos, D3DXVECTOR3 rot);
+	void ReleasePlacementPreview(void);			// 配置プレビューの破棄
+	bool CreatePlacementPreview(void);			// 配置プレビューの生成
+	void ReleaseDeletePreview(void);			// 削除範囲プレビューの破棄
+	void RestoreDeleteHighlights(void);			// 半透明にしたモデルを元に戻す
+	bool UpdateDeleteMode(CPlayer* pPlayer, CInputKeyboard* pKey); // 削除範囲モードを更新する
+	bool UpdateSelectMode(CInputKeyboard* pKey); // 選択範囲とグループ変形を更新する
+	bool IsInsideDeleteArea(const D3DXVECTOR3& modelPos, float halfWidth, float halfDepth) const;	// 削除範囲に入っているか
+	bool CreateModelByIndex(int modelIndex, D3DXVECTOR3 pos, D3DXVECTOR3 rot);	// モデル番号を指定して生成
+
 	CObjectX* m_pObjectX[MAX_MODEL_SET];			// 生成されたモデルへのポインタ
 	int m_nCntModel;								// 生成されたモデルのカウント
 	int m_nCountDeath;								// 死んだアイテムを数える
@@ -76,13 +86,19 @@ private:
 	std::vector<CField*>m_vpField;					// 床へのポインタ
 	std::vector<CCubeObject*>m_vpCube;				// 箱オブジェクトへのポインタ
 	std::vector<CBallObject*>m_vpBall;				// 球オブジェクトへのポインタ
-	std::vector<PROP_MODEL_INFO> m_vModelInfo;
+	std::vector<PROP_MODEL_INFO> m_vModelInfo;	// 読み込んだモデルの定義
 
-	bool m_bDebugDelete; // deletion mode state
-	CObject3D_Hit* m_pDeletePreview; // red translucent deletion area
+	bool m_bDebugDelete; // 削除範囲モード
+	bool m_bDebugSelect; // 選択範囲モード
+	bool m_bGroupSelectionActive; // グループ変形モード
+	CObject3D_Hit* m_pDeletePreview; // 削除と選択で共有する範囲ポリゴン
+	std::vector<CCubeObject*> m_vSelectedCube; // 選択中の立方体モデル
+	std::vector<CBallObject*> m_vSelectedBall; // 選択中の球モデル
 	bool m_bDebugPlacement;					// 配置モード中か
 	CObjectX* m_pPlacementPreview;			// 半透明の配置プレビュー
 	D3DXVECTOR3 m_PlacementPos;				// プレビュー位置
 	D3DXVECTOR3 m_PlacementRot;				// プレビュー回転角
 	int m_nPlacementModelIndex;				// 選択中の登録モデル番号
 };
+
+#endif // !_PROP_H_

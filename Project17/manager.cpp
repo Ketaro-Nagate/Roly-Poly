@@ -1,4 +1,4 @@
-//==================================================================================
+﻿//==================================================================================
 //
 //  ゲームマネージャー [manager.cpp]
 //  Author : NAGATE
@@ -14,6 +14,7 @@
 #include "object3D.h"
 #include "texture.h"
 #include "scene.h"
+#include "sound.h"
 
 #include "player.h"
 #include "prop.h"
@@ -41,12 +42,13 @@ CManager::CManager()
 	m_pRenderer = nullptr;
 	m_pInputKeyboard = nullptr;
 	m_bInGame = false;
+	m_bPause = false;
 	m_pDebugProc = nullptr;
-	m_pInputKeyboard = nullptr;
 	m_pInputMouse = nullptr;
 	m_pCamera = nullptr;
 	m_pScene = nullptr;
 	m_pTexture = nullptr;
+	m_pSound = nullptr;
 
 	m_nScore = 0;
 	m_nTimeLimit = 0;
@@ -70,8 +72,14 @@ HRESULT CManager::Init(HINSTANCE hInstance, HWND hWnd, BOOL bWindow)
 	//--- レンダラーインスタンス生成・初期化 ---//
 	if (m_pRenderer == nullptr)
 	{
+		// レンダラーを生成
 		m_pRenderer = new CRenderer;
-		m_pRenderer->Init(hWnd, bWindow);
+
+		// 描画デバイスが無いと以降の処理ができないので、初期化に失敗したら終了する
+		if (FAILED(m_pRenderer->Init(hWnd, bWindow)))
+		{
+			return E_FAIL;
+		}
 	}
 
 	//--- テクスチャの読み込み ---//
@@ -94,18 +102,44 @@ HRESULT CManager::Init(HINSTANCE hInstance, HWND hWnd, BOOL bWindow)
 		m_pTexture->Register("data\\TEXTURE\\number001.png");
 	}
 
+	//--- サウンドインスタンス生成・初期化 ---//
+	if (m_pSound == nullptr)
+	{
+		// サウンドを生成
+		m_pSound = new CSound;
+
+		// 音が鳴らなくてもゲームは遊べるので、初期化に失敗したらサウンドだけ破棄して続ける
+		if (FAILED(m_pSound->Init(hWnd)))
+		{
+			delete m_pSound;
+			m_pSound = nullptr;
+		}
+	}
+
 	//--- キーボードインスタンス生成・初期化 ---//
 	if (m_pInputKeyboard == nullptr)
 	{
+		// キーボード入力を生成
 		m_pInputKeyboard = new CInputKeyboard;
-		m_pInputKeyboard->Init(hInstance, hWnd);
+
+		// キーボードが使えないと操作できないので、初期化に失敗したら終了する
+		if (FAILED(m_pInputKeyboard->Init(hInstance, hWnd)))
+		{
+			return E_FAIL;
+		}
 	}
 
 	//--- マウスインスタンス生成・初期化 ---//
 	if (m_pInputMouse == nullptr)
 	{
+		// マウス入力を生成
 		m_pInputMouse = new CInputMouse;
-		m_pInputMouse->Init(hInstance, hWnd);
+
+		// マウスが使えないと操作できないので、初期化に失敗したら終了する
+		if (FAILED(m_pInputMouse->Init(hInstance, hWnd)))
+		{
+			return E_FAIL;
+		}
 	}
 
 	//--- デバッグ表示 ---//
@@ -125,7 +159,7 @@ HRESULT CManager::Init(HINSTANCE hInstance, HWND hWnd, BOOL bWindow)
 	//--- シーンを生成 ---//
 	if (m_pScene == nullptr)
 	{
-		m_pScene = CScene::Create(CScene::MODE_RANKING);
+		m_pScene = CScene::Create(CScene::MODE_TITLE);
 	}
 	
 	return S_OK;
@@ -142,6 +176,17 @@ void CManager::Uninit(void)
 		m_pScene->Uninit();
 		delete m_pScene;
 		m_pScene = nullptr;
+	}
+
+	// シーン終了後に、鳴っている音を止めてサウンドを破棄する
+	if (m_pSound != nullptr)
+	{
+		// サウンドの終了
+		m_pSound->Uninit();
+
+		// サウンドのインスタンスを破棄
+		delete m_pSound;
+		m_pSound = nullptr;
 	}
 
 	// シーン終了後に残った管理対象だけを解放する。
@@ -219,8 +264,11 @@ void CManager::Update(void)
 	m_pInputMouse->Update();
 	m_pCamera->Update();
 
-	if(m_bPause == false)		// ポーズ中なら止める
-	m_pRenderer->Update();
+	// ポーズ中でなければ描画オブジェクトを更新する
+	if (m_bPause == false)
+	{
+		m_pRenderer->Update();
+	}
 
 	if (m_pScene != nullptr)	// シーンが空なら更新しない
 		m_pScene->Update();
@@ -235,6 +283,26 @@ void CManager::Update(void)
 	if (m_pInputKeyboard->GetTrigger(DIK_P))
 	{
 		m_bPause ^= true;
+
+		// サウンドがあれば、ポーズに合わせて音を一時停止・再開する
+		if (m_pSound != nullptr)
+		{
+			// ポーズ中なら止め、解除なら続きから鳴らす
+			if (m_bPause == true)
+			{
+				m_pSound->Pause();
+			}
+			else
+			{
+				m_pSound->Resume();
+			}
+		}
+	}
+
+	// サウンドがあれば、BGMのフェードを進める
+	if (m_pSound != nullptr)
+	{
+		m_pSound->Update();
 	}
 
 
@@ -268,7 +336,7 @@ CInputKeyboard* CManager::GetInputKeyboard(void)
 }
 
 //==================================================================================
-// キーボード取得
+// マウス取得
 //==================================================================================
 CInputMouse* CManager::GetInputMouse(void)
 {
@@ -276,7 +344,7 @@ CInputMouse* CManager::GetInputMouse(void)
 }
 
 //==================================================================================
-// デバッグ表示取得
+// マネージャー取得
 //==================================================================================
 CManager* CManager::GetManager(void)
 {
@@ -326,5 +394,11 @@ void CManager::SetMode(CScene::MODE mode)
 //==================================================================================
 CScene::MODE CManager::GetMode(void)
 {
+	// シーンが無ければ無効値を返す
+	if (m_pScene == nullptr)
+	{
+		return CScene::MODE_MAX;
+	}
+
 	return m_pScene->GetMode();
 }
