@@ -62,6 +62,9 @@ public:
 	bool MotionRange(void);
 
 private:
+	void StartTurn(float fAngle);	// 指定した角度だけ曲がり始める
+	void UpdateTurn(void);			// 曲がっている途中の回転
+	void SyncModelRot(void);		// モデルの向きを進んでいる向きに合わせる
 	CObject3D* m_pWarning;	// 警告表示ポリゴンへのポインタ
 	CObjectX* m_pBird;		// モデルへのポインタ
 	float m_fSize;			// 警告テクスチャの大きさ(攻撃の範囲)
@@ -69,12 +72,19 @@ private:
 	float m_fHitRange;		// 攻撃の範囲
 	STATE m_state;			// 状態
 
-	D3DXVECTOR3 m_offpos;	// 位置のオフセット
+	D3DXVECTOR3 m_offpos;	// 回るときの中心 (回り始めた位置)
+	bool m_bRotationStart;	// 回り始めたか (中心を決めたか)
+	float m_fRotationRadius;	// 今の回る半径 (回り始めに少しずつ広がる)
+	D3DXVECTOR3 m_boxStartPos;	// 四角に回るときの始点 (回り始めた位置)
+	float m_fBoxStartRot;	// 四角に回り始めたときの向き
+	int m_nBoxCorner;		// 1周の中で曲がった角の数
+	bool m_bBoxStart;		// 四角に回り始めたか (始点を決めたか)
 	D3DXVECTOR2 m_move;		// 移動量
 	int m_nMoveCount;		// 移動時間カウント
 	int m_nTurnInterval;		// ターンまでの時間
 	bool m_bTurn;			// Uターン中か
 	float m_fUturnRot;		// Uターン先角度
+	float m_fTurnRemain;	// 曲がり終わるまでに残っている回転量
 	SERCH_TYPE m_sType;		// 探すときの動き方
 
 };
