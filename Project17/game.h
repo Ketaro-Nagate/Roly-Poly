@@ -55,6 +55,7 @@ public:
 	CLight* GetLight(void) { return m_pLight[0]; }
 	CScore* GetScore(void) { return m_pScore; }
 	CProp* GetProp(void) { return m_pProp; }
+	CEnemyManager* GetEnemyManager(void) { return m_pEnemyManager; }
 	CItemManager* GetItemManager(void) { return m_pItemManager; }
 	void EndScene(CScene::MODE nextmode);
 
@@ -70,6 +71,8 @@ private:
 	CObject2D* m_pScoreTex;				// スコアテクスチャ
 	CScore* m_pTimer;					// 残り時間
 	int m_nCntGame;						// ゲームの時間経過
+	bool m_bTimerStop;					// タイマー停止中か(Oキーで切り替え)
+	bool m_bOcclusion;					// カメラとプレイヤーの間のモデルを半透明にするか(F4キーで切り替え)
 	CEnemyManager* m_pEnemyManager;		// 敵のマネージャ
 
 

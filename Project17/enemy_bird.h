@@ -60,11 +60,14 @@ public:
 	bool Collision(D3DXVECTOR3* Ppos, float fPRadius, D3DXVECTOR3* EPos);
 	void PredationPlayer(CPlayer* pPlayer);
 	bool MotionRange(void);
+	D3DXVECTOR3* GetHitPosition(void) override;	// 敵同士・マップのオブジェクトとの当たり判定に使う位置 (モデルの位置)
 
 private:
 	void StartTurn(float fAngle);	// 指定した角度だけ曲がり始める
 	void UpdateTurn(void);			// 曲がっている途中の回転
 	void SyncModelRot(void);		// モデルの向きを進んでいる向きに合わせる
+	void SyncSearchPosition(void);	// 探索中、モデルと警告ポリゴンの横の位置を敵そのものの位置に合わせる
+	D3DXVECTOR3 PushOutModel(void);	// モデルの位置で敵同士・マップのオブジェクトと判定して押し出す (押し出した量を返す)
 	CObject3D* m_pWarning;	// 警告表示ポリゴンへのポインタ
 	CObjectX* m_pBird;		// モデルへのポインタ
 	float m_fSize;			// 警告テクスチャの大きさ(攻撃の範囲)
