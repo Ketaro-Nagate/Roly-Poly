@@ -16,6 +16,7 @@
 // マクロ定義
 //**********************************************************************************
 #define MAX_OBJPRIORITY	8		// 描画優先順位の最大数
+#define PRIORITY_UI		(MAX_OBJPRIORITY - 1)	// 2DのUIの描画優先順位 (3Dを全部描いたあと、最後に描く)
 
 //**********************************************************************************
 // クラス定義
@@ -41,6 +42,7 @@ public:
 	virtual void Uninit(void) = 0;
 	virtual void Update(void) = 0;
 	virtual void Draw(void) = 0;
+	virtual bool IsTranslucent(void) { return false; }	// 半透明か (半透明は不透明を全部描いたあとに描く)
 
 	static void ReleaseAll(void);
 	static void UpdateAll(void);

@@ -90,6 +90,9 @@
     <ClCompile Include="object2D.cpp">
       <Filter>ソース ファイル\object</Filter>
     </ClCompile>
+    <ClCompile Include="object_mesh.cpp">
+      <Filter>ソース ファイル\object</Filter>
+    </ClCompile>
     <ClCompile Include="object3D.cpp">
       <Filter>ソース ファイル\object</Filter>
     </ClCompile>
@@ -100,6 +103,9 @@
       <Filter>ソース ファイル\object</Filter>
     </ClCompile>
     <ClCompile Include="effect.cpp">
+      <Filter>ソース ファイル\gameobject</Filter>
+    </ClCompile>
+    <ClCompile Include="mesh_field.cpp">
       <Filter>ソース ファイル\gameobject</Filter>
     </ClCompile>
     <ClCompile Include="field.cpp">
@@ -150,10 +156,19 @@
     <ClCompile Include="enemy_bird.cpp">
       <Filter>ソース ファイル\gameobject\Enemy</Filter>
     </ClCompile>
+    <ClCompile Include="tutorial.cpp">
+      <Filter>ソース ファイル\Scene</Filter>
+    </ClCompile>
     <ClCompile Include="title.cpp">
       <Filter>ソース ファイル\Scene</Filter>
     </ClCompile>
     <ClCompile Include="fade.cpp">
+      <Filter>ソース ファイル\Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="pause.cpp">
+      <Filter>ソース ファイル\Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="title_menu.cpp">
       <Filter>ソース ファイル\Scene</Filter>
     </ClCompile>
     <ClCompile Include="enemy_manager.cpp">
@@ -171,7 +186,7 @@
     <ClCompile Include="object_cube.cpp">
       <Filter>ソース ファイル\gameobject</Filter>
     </ClCompile>
-    <ClCompile Include="object_petal.cpp">
+    <ClCompile Include="petal.cpp">
       <Filter>ソース ファイル\gameobject</Filter>
     </ClCompile>
     <ClCompile Include="item_manager.cpp">
@@ -186,6 +201,9 @@
       <Filter>ヘッダー ファイル\gameobject\player</Filter>
     </ClInclude>
     <ClInclude Include="effect.h">
+      <Filter>ヘッダー ファイル\gameobject</Filter>
+    </ClInclude>
+    <ClInclude Include="mesh_field.h">
       <Filter>ヘッダー ファイル\gameobject</Filter>
     </ClInclude>
     <ClInclude Include="field.h">
@@ -219,6 +237,9 @@
       <Filter>ヘッダー ファイル\object</Filter>
     </ClInclude>
     <ClInclude Include="object2D.h">
+      <Filter>ヘッダー ファイル\object</Filter>
+    </ClInclude>
+    <ClInclude Include="object_mesh.h">
       <Filter>ヘッダー ファイル\object</Filter>
     </ClInclude>
     <ClInclude Include="object3D.h">
@@ -275,10 +296,19 @@
     <ClInclude Include="enemy_bird.h">
       <Filter>ヘッダー ファイル\gameobject\Enemy</Filter>
     </ClInclude>
+    <ClInclude Include="tutorial.h">
+      <Filter>ヘッダー ファイル\Scene</Filter>
+    </ClInclude>
     <ClInclude Include="title.h">
       <Filter>ヘッダー ファイル\Scene</Filter>
     </ClInclude>
     <ClInclude Include="fade.h">
+      <Filter>ヘッダー ファイル\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="pause.h">
+      <Filter>ヘッダー ファイル\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="title_menu.h">
       <Filter>ヘッダー ファイル\Scene</Filter>
     </ClInclude>
     <ClInclude Include="enemy_manager.h">
@@ -293,7 +323,7 @@
     <ClInclude Include="object_cube.h">
       <Filter>ヘッダー ファイル\gameobject</Filter>
     </ClInclude>
-    <ClInclude Include="object_petal.h">
+    <ClInclude Include="petal.h">
       <Filter>ヘッダー ファイル\gameobject</Filter>
     </ClInclude>
     <ClInclude Include="item_manager.h">

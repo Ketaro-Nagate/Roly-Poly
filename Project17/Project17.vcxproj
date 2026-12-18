@@ -154,7 +154,11 @@
     <ClCompile Include="enemy_bird.cpp" />
     <ClCompile Include="enemy_manager.cpp" />
     <ClCompile Include="fade.cpp" />
+    <ClCompile Include="pause.cpp" />
+    <ClCompile Include="title_menu.cpp" />
     <ClCompile Include="field.cpp" />
+    <ClCompile Include="mesh_field.cpp" />
+    <ClCompile Include="object_mesh.cpp" />
     <ClCompile Include="game.cpp" />
     <ClCompile Include="input.cpp" />
     <ClCompile Include="item.cpp" />
@@ -170,7 +174,7 @@
     <ClCompile Include="objectX.cpp" />
     <ClCompile Include="object_ball.cpp" />
     <ClCompile Include="object_cube.cpp" />
-    <ClCompile Include="object_petal.cpp" />
+    <ClCompile Include="petal.cpp" />
     <ClCompile Include="orbit.cpp" />
     <ClCompile Include="particle.cpp" />
     <ClCompile Include="particle_model.cpp" />
@@ -184,6 +188,7 @@
     <ClCompile Include="tcp_client.cpp" />
     <ClCompile Include="texture.cpp" />
     <ClCompile Include="title.cpp" />
+    <ClCompile Include="tutorial.cpp" />
     <ClCompile Include="util.cpp" />
     <ClCompile Include="wall.cpp" />
   </ItemGroup>
@@ -197,7 +202,11 @@
     <ClInclude Include="enemy_bird.h" />
     <ClInclude Include="enemy_manager.h" />
     <ClInclude Include="fade.h" />
+    <ClInclude Include="pause.h" />
+    <ClInclude Include="title_menu.h" />
     <ClInclude Include="field.h" />
+    <ClInclude Include="mesh_field.h" />
+    <ClInclude Include="object_mesh.h" />
     <ClInclude Include="game.h" />
     <ClInclude Include="input.h" />
     <ClInclude Include="item.h" />
@@ -213,7 +222,7 @@
     <ClInclude Include="objectX.h" />
     <ClInclude Include="object_ball.h" />
     <ClInclude Include="object_cube.h" />
-    <ClInclude Include="object_petal.h" />
+    <ClInclude Include="petal.h" />
     <ClInclude Include="orbit.h" />
     <ClInclude Include="particle.h" />
     <ClInclude Include="particle_model.h" />
@@ -227,6 +236,7 @@
     <ClInclude Include="tcp_client.h" />
     <ClInclude Include="texture.h" />
     <ClInclude Include="title.h" />
+    <ClInclude Include="tutorial.h" />
     <ClInclude Include="util.h" />
     <ClInclude Include="wall.h" />
   </ItemGroup>
